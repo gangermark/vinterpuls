@@ -536,26 +536,37 @@
     {
       "week": 5,
       "lighterWeek": false,
-      "plannedRunningKm": 33,
+      "plannedRunningKm": 32,
       "sessions": [
         {
-          "id": "w05-d1",
+          "id": "w05-d5-recovery",
           "date": "2026-11-30",
           "dayOfWeek": 1,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "5 × 4 min tröskel",
-          "plannedDistanceKm": 8,
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
           "distanceIsEstimate": true,
-          "instructions": "10–15 min lugn uppvärmning. 5 × 4 min tröskel. Vila: 2 min lugn jogg. 5–10 min lugn nedjogg. Tröskel omkring 5:15–5:25 min/km; övriga intervaller kontrollerat. Totaldistansen är ungefärlig.",
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 45,
-            "instructions": "10 min lugnt, följ löppassets arbets- och vilotider med kontrollerad ansträngning, avsluta lugnt.",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
+        },
+        {
+          "id": "w05-d5",
+          "date": "2026-11-30",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
         },
         {
           "id": "w05-d2",
@@ -564,24 +575,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w05-d3",
+          "id": "w05-d1",
           "date": "2026-12-02",
           "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "title": "3 × 8 minuter tröskel",
+          "plannedDistanceKm": 9,
+          "distanceIsEstimate": true,
+          "instructions": "Vecka 5. Uppvärmning: 15 min lugn jogg. Intervaller: 3 × 8 minuter tröskel. Aktiv vila: 2 min lugn jogg mellan intervallerna (2 vilor). Nedjogg: 10 min. Måltempo: 5:15–5:25 min/km. Rekommenderad progression: 5:25 → 5:20 → 5:15–5:20 min/km. Effektiv tröskeltid: 24 min. Intensitet: RPE 6–7. Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "10 min lugnt, 3 × 8 min kontrollerat ansträngande med 2 min lugn cykling mellan intervallerna, därefter 12 min lugnt. Totalt 50 min.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -593,35 +604,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w05-d5",
-          "date": "2026-12-04",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w05-d5-recovery",
+          "id": "w05-d3",
           "date": "2026-12-04",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -636,7 +636,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 13,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -660,12 +660,52 @@
     {
       "week": 6,
       "lighterWeek": false,
-      "plannedRunningKm": 33,
+      "plannedRunningKm": 31,
       "sessions": [
         {
-          "id": "w06-d1",
+          "id": "w06-d5-recovery",
           "date": "2026-12-07",
           "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "w06-d5",
+          "date": "2026-12-07",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
+        },
+        {
+          "id": "w06-d2",
+          "date": "2026-12-08",
+          "dayOfWeek": 2,
+          "timeOfDay": "afterWork",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
+        },
+        {
+          "id": "w06-d1",
+          "date": "2026-12-09",
+          "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
@@ -698,70 +738,30 @@
           }
         },
         {
-          "id": "w06-d2",
-          "date": "2026-12-08",
-          "dayOfWeek": 2,
-          "timeOfDay": "afterWork",
-          "loggingMode": "none",
-          "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
-        },
-        {
-          "id": "w06-d3",
-          "date": "2026-12-09",
-          "dayOfWeek": 3,
-          "timeOfDay": "lunch",
-          "loggingMode": "full",
-          "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
-          "spinningAlternative": {
-            "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
-            "loggingMode": "full",
-            "countsAsRunningKm": false
-          }
-        },
-        {
           "id": "w06-d4",
           "date": "2026-12-10",
           "dayOfWeek": 4,
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w06-d5",
-          "date": "2026-12-11",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w06-d5-recovery",
+          "id": "w06-d3",
           "date": "2026-12-11",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -776,7 +776,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 14,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -803,23 +803,34 @@
       "plannedRunningKm": 35,
       "sessions": [
         {
-          "id": "w07-d1",
+          "id": "w07-d5-recovery",
           "date": "2026-12-14",
           "dayOfWeek": 1,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "6 × 3 min intervaller",
-          "plannedDistanceKm": 8,
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
           "distanceIsEstimate": true,
-          "instructions": "10–15 min lugn uppvärmning. 6 × 3 min intervaller. Vila: 90 sek lugn jogg. 5–10 min lugn nedjogg. Tröskel omkring 5:15–5:25 min/km; övriga intervaller kontrollerat. Totaldistansen är ungefärlig.",
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 45,
-            "instructions": "10 min lugnt, följ löppassets arbets- och vilotider med kontrollerad ansträngning, avsluta lugnt.",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
+        },
+        {
+          "id": "w07-d5",
+          "date": "2026-12-14",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
         },
         {
           "id": "w07-d2",
@@ -828,24 +839,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w07-d3",
+          "id": "w07-d1",
           "date": "2026-12-16",
           "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "title": "3 × 10 minuter tröskel",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "Vecka 7. Uppvärmning: 15 min lugn jogg. Intervaller: 3 × 10 minuter tröskel. Aktiv vila: 2 min lugn jogg mellan intervallerna (2 vilor). Nedjogg: 10 min. Måltempo: 5:20–5:30 min/km. Effektiv tröskeltid: 30 min. Intensitet: RPE 6–7. Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 55,
+            "instructions": "10 min lugnt, 3 × 10 min kontrollerat arbete med 2 min lugn cykling mellan intervallerna, därefter 11 min lugnt. Totalt 55 min.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -857,35 +868,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w07-d5",
-          "date": "2026-12-18",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w07-d5-recovery",
+          "id": "w07-d3",
           "date": "2026-12-18",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -900,7 +900,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 15,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -924,26 +924,37 @@
     {
       "week": 8,
       "lighterWeek": true,
-      "plannedRunningKm": 28,
+      "plannedRunningKm": 27,
       "sessions": [
         {
-          "id": "w08-d1",
+          "id": "w08-d5-recovery",
           "date": "2026-12-21",
           "dayOfWeek": 1,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "20 min kontrollerat tempo",
-          "plannedDistanceKm": 7,
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
           "distanceIsEstimate": true,
-          "instructions": "10–15 min lugn uppvärmning. 20 min kontrollerat tempo. Vila: Sammanhängande tempo. 5–10 min lugn nedjogg. Tröskel omkring 5:15–5:25 min/km; övriga intervaller kontrollerat. Totaldistansen är ungefärlig.",
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 45,
-            "instructions": "10 min lugnt, följ löppassets arbets- och vilotider med kontrollerad ansträngning, avsluta lugnt.",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
+        },
+        {
+          "id": "w08-d5",
+          "date": "2026-12-21",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
         },
         {
           "id": "w08-d2",
@@ -952,24 +963,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w08-d3",
+          "id": "w08-d1",
           "date": "2026-12-23",
           "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 6,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "title": "20 minuter sammanhängande tempo",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "Vecka 8. Återhämtningsvecka. Uppvärmning: 15 min lugn jogg. Huvuddel: 20 min sammanhängande kontrollerat tempo, utan intervallvila. Nedjogg: 10 min. Måltempo: 5:25–5:35 min/km. Effektiv tempotid: 20 min. Intensitet: RPE 5–6. Spring lugnt och jämnt; pressa inte under återhämtningsveckan. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 45,
+            "instructions": "15 min lugnt, 20 min jämnt och kontrollerat (RPE 5–6), 10 min lugnt. Totalt 45 min.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -981,35 +992,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w08-d5",
-          "date": "2026-12-25",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w08-d5-recovery",
+          "id": "w08-d3",
           "date": "2026-12-25",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 5 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1024,7 +1024,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 11,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -1048,12 +1048,52 @@
     {
       "week": 9,
       "lighterWeek": false,
-      "plannedRunningKm": 34,
+      "plannedRunningKm": 32,
       "sessions": [
         {
-          "id": "w09-d1",
+          "id": "w09-d5-recovery",
           "date": "2026-12-28",
           "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "w09-d5",
+          "date": "2026-12-28",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
+        },
+        {
+          "id": "w09-d2",
+          "date": "2026-12-29",
+          "dayOfWeek": 2,
+          "timeOfDay": "afterWork",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
+        },
+        {
+          "id": "w09-d1",
+          "date": "2026-12-30",
+          "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
@@ -1086,70 +1126,30 @@
           }
         },
         {
-          "id": "w09-d2",
-          "date": "2026-12-29",
-          "dayOfWeek": 2,
-          "timeOfDay": "afterWork",
-          "loggingMode": "none",
-          "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
-        },
-        {
-          "id": "w09-d3",
-          "date": "2026-12-30",
-          "dayOfWeek": 3,
-          "timeOfDay": "lunch",
-          "loggingMode": "full",
-          "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
-          "spinningAlternative": {
-            "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
-            "loggingMode": "full",
-            "countsAsRunningKm": false
-          }
-        },
-        {
           "id": "w09-d4",
           "date": "2026-12-31",
           "dayOfWeek": 4,
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w09-d5",
-          "date": "2027-01-01",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w09-d5-recovery",
+          "id": "w09-d3",
           "date": "2027-01-01",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1164,7 +1164,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 14,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -1188,26 +1188,37 @@
     {
       "week": 10,
       "lighterWeek": false,
-      "plannedRunningKm": 37,
+      "plannedRunningKm": 35,
       "sessions": [
         {
-          "id": "w10-d1",
+          "id": "w10-d5-recovery",
           "date": "2027-01-04",
           "dayOfWeek": 1,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "3 × 10 min tröskel",
-          "plannedDistanceKm": 10,
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
           "distanceIsEstimate": true,
-          "instructions": "10–15 min lugn uppvärmning. 3 × 10 min tröskel. Vila: 3 min lugn jogg. 5–10 min lugn nedjogg. Tröskel omkring 5:15–5:25 min/km; övriga intervaller kontrollerat. Totaldistansen är ungefärlig.",
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 45,
-            "instructions": "10 min lugnt, följ löppassets arbets- och vilotider med kontrollerad ansträngning, avsluta lugnt.",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
+        },
+        {
+          "id": "w10-d5",
+          "date": "2027-01-04",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
         },
         {
           "id": "w10-d2",
@@ -1216,24 +1227,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w10-d3",
+          "id": "w10-d1",
           "date": "2027-01-06",
           "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "title": "2 × 15 minuter tröskel",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "Vecka 10. Uppvärmning: 15 min lugn jogg. Intervaller: 2 × 15 minuter tröskel. Aktiv vila: 3 min lugn jogg mellan intervallerna (1 vila). Nedjogg: 10 min. Måltempo: 5:20–5:30 min/km. Effektiv tröskeltid: 30 min. Intensitet: RPE 6–7. Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 60,
+            "instructions": "15 min lugnt, 2 × 15 min kontrollerat arbete med 3 min lugn cykling mellan intervallerna, därefter 12 min lugnt. Totalt 60 min.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1245,35 +1256,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w10-d5",
-          "date": "2027-01-08",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w10-d5-recovery",
+          "id": "w10-d3",
           "date": "2027-01-08",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1288,7 +1288,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 15,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -1312,26 +1312,37 @@
     {
       "week": 11,
       "lighterWeek": false,
-      "plannedRunningKm": 36,
+      "plannedRunningKm": 37,
       "sessions": [
         {
-          "id": "w11-d1",
+          "id": "w11-d5-recovery",
           "date": "2027-01-11",
           "dayOfWeek": 1,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "6 × 3 min intervaller",
-          "plannedDistanceKm": 8,
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
           "distanceIsEstimate": true,
-          "instructions": "10–15 min lugn uppvärmning. 6 × 3 min intervaller. Vila: 90 sek lugn jogg. 5–10 min lugn nedjogg. Tröskel omkring 5:15–5:25 min/km; övriga intervaller kontrollerat. Totaldistansen är ungefärlig.",
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 45,
-            "instructions": "10 min lugnt, följ löppassets arbets- och vilotider med kontrollerad ansträngning, avsluta lugnt.",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
+        },
+        {
+          "id": "w11-d5",
+          "date": "2027-01-11",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
         },
         {
           "id": "w11-d2",
@@ -1340,24 +1351,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w11-d3",
+          "id": "w11-d1",
           "date": "2027-01-13",
           "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 8,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "title": "3 × 12 minuter tröskel",
+          "plannedDistanceKm": 11,
+          "distanceIsEstimate": true,
+          "instructions": "Vecka 11. Uppvärmning: 15 min lugn jogg. Intervaller: 3 × 12 minuter tröskel. Aktiv vila: 2–3 min lugn jogg mellan intervallerna (2 vilor). Nedjogg: 10 min. Måltempo: 5:20–5:30 min/km. Effektiv tröskeltid: 36 min. Intensitet: RPE 6–7. Anpassning vid otillräcklig återhämtning: korta till 3 × 10 minuter (30 min effektiv tröskeltid). Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 65,
+            "instructions": "15 min lugnt, 3 × 12 min kontrollerat arbete med 2 min lugn cykling mellan intervallerna, därefter 10 min lugnt. Totalt 65 min. Korta till 3 × 10 min vid behov.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1369,35 +1380,24 @@
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w11-d5",
-          "date": "2027-01-15",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w11-d5-recovery",
+          "id": "w11-d3",
           "date": "2027-01-15",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1412,7 +1412,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 16,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
@@ -1436,12 +1436,52 @@
     {
       "week": 12,
       "lighterWeek": true,
-      "plannedRunningKm": 30,
+      "plannedRunningKm": 29,
       "sessions": [
         {
-          "id": "w12-d1",
+          "id": "w12-d5-recovery",
           "date": "2027-01-18",
           "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtningslöpning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugn återhämtningslöpning, RPE 2–3, i bekvämt prattempo. Löpspecifik benstyrka genomförs separat och följs i Garmin. Välj 30 min lugn spinning om löpning inte passar.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "w12-d5",
+          "date": "2027-01-18",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "checkbox",
+          "type": "runningStrength",
+          "title": "Löpspecifik benstyrka",
+          "durationMinutes": 25,
+          "instructions": "Löpspecifik benstyrka, lätt belastning. Registrera och följ passet på Garmin-klockan, inte i Vinterpuls. Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
+        },
+        {
+          "id": "w12-d2",
+          "date": "2027-01-19",
+          "dayOfWeek": 2,
+          "timeOfDay": "afterWork",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "24 min EMOM. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
+        },
+        {
+          "id": "w12-d1",
+          "date": "2027-01-20",
+          "dayOfWeek": 3,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
@@ -1458,70 +1498,30 @@
           }
         },
         {
-          "id": "w12-d2",
-          "date": "2027-01-19",
-          "dayOfWeek": 2,
-          "timeOfDay": "afterWork",
-          "loggingMode": "none",
-          "type": "stronglifts",
-          "title": "StrongLifts A",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
-        },
-        {
-          "id": "w12-d3",
-          "date": "2027-01-20",
-          "dayOfWeek": 3,
-          "timeOfDay": "lunch",
-          "loggingMode": "full",
-          "type": "running",
-          "title": "Lugn distans",
-          "plannedDistanceKm": 6,
-          "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
-          "spinningAlternative": {
-            "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
-            "loggingMode": "full",
-            "countsAsRunningKm": false
-          }
-        },
-        {
           "id": "w12-d4",
           "date": "2027-01-21",
           "dayOfWeek": 4,
           "timeOfDay": "afterWork",
           "loggingMode": "none",
           "type": "stronglifts",
-          "title": "StrongLifts B",
-          "instructions": "Visas endast i schemat. Registrera passet i din separata StrongLifts-app."
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "20 min AMRAP. Passet och genomförandet följs i Garmin; ingen registrering i Vinterpuls."
         },
         {
-          "id": "w12-d5",
-          "date": "2027-01-22",
-          "dayOfWeek": 5,
-          "timeOfDay": "lunch",
-          "loggingMode": "checkbox",
-          "type": "runningStrength",
-          "title": "Löpspecifik benstyrka",
-          "durationMinutes": 25,
-          "instructions": "Step-ups 2 × 8/ben; enbens-RDL 2 × 8/ben; Copenhagen plank 2 × 15–20 sek/sida; enbens tåhävningar 2 × 12/ben; höftabduktion med gummiband 2 × 12/ben. Relativt lätt belastning."
-        },
-        {
-          "id": "w12-d5-recovery",
+          "id": "w12-d3",
           "date": "2027-01-22",
           "dayOfWeek": 5,
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "Lugn återhämtning",
-          "plannedDistanceKm": 4,
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
           "distanceIsEstimate": true,
-          "instructions": "Ca 4 km mycket lugn återhämtningsjogg i bekvämt prattempo. Håll ansträngningen låg och korta ned eller välj spinning om benen känns slitna.",
+          "instructions": "Ca 5 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "durationMinutes": 50,
+            "instructions": "Lugn sammanhängande cykling.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1536,7 +1536,7 @@
           "title": "Långpass",
           "plannedDistanceKm": 12,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo.",
+          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
