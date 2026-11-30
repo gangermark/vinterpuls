@@ -1,0 +1,2651 @@
+{
+  "schemaVersion": 1,
+  "startDate": "2027-01-25",
+  "endDate": "2027-05-23",
+  "raceDate": "2027-05-22",
+  "raceGoalMinutes": 120,
+  "weeks": [
+    {
+      "week": 13,
+      "phase": "övergång",
+      "phaseWeek": 1,
+      "startDate": "2027-01-25",
+      "endDate": "2027-01-31",
+      "lighterWeek": false,
+      "plannedRunningKm": 32,
+      "sessions": [
+        {
+          "id": "p13-d1",
+          "date": "2027-01-25",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p13-d2",
+          "date": "2027-01-26",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p13-d3",
+          "date": "2027-01-27",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 6 min tröskel",
+          "plannedDistanceKm": 9,
+          "distanceIsEstimate": true,
+          "instructions": "15 min lugn jogg; 3 × 6 min tröskel i ca 5:20–5:30 min/km med 2 min lugn jogg mellan; 10 min nedjogg. RPE 6–7.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "3 × 6 min tröskel",
+              "pace": "5:20–5:30 min/km",
+              "rpe": "6–7",
+              "durationMinutes": 18
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p13-d4",
+          "date": "2027-01-28",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p13-d5",
+          "date": "2027-01-29",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
+          "distanceIsEstimate": true,
+          "instructions": "5 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p13-d6",
+          "date": "2027-01-30",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 14,
+          "distanceIsEstimate": true,
+          "instructions": "14 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 14,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p13-d7",
+          "date": "2027-01-31",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 14,
+      "phase": "övergång",
+      "phaseWeek": 2,
+      "startDate": "2027-02-01",
+      "endDate": "2027-02-07",
+      "lighterWeek": false,
+      "plannedRunningKm": 35,
+      "sessions": [
+        {
+          "id": "p14-d1",
+          "date": "2027-02-01",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p14-d2",
+          "date": "2027-02-02",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p14-d3",
+          "date": "2027-02-03",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "2 × 12 min halvmaratonfart",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "15 min lugnt; 2 × 12 min i 5:38–5:41 min/km med 3 min joggvila; 10 min nedjogg. RPE 5–6.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "hm",
+              "label": "2 × 12 min HM-fart",
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6",
+              "durationMinutes": 24
+            },
+            {
+              "kind": "recovery",
+              "label": "Joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 3
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p14-d4",
+          "date": "2027-02-04",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p14-d5",
+          "date": "2027-02-05",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
+          "distanceIsEstimate": true,
+          "instructions": "5 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p14-d6",
+          "date": "2027-02-06",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 16,
+          "distanceIsEstimate": true,
+          "instructions": "16 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 16,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p14-d7",
+          "date": "2027-02-07",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "phase": "övergång",
+      "phaseWeek": 3,
+      "startDate": "2027-02-08",
+      "endDate": "2027-02-14",
+      "lighterWeek": false,
+      "plannedRunningKm": 23,
+      "sessions": [
+        {
+          "id": "p15-d1",
+          "date": "2027-02-08",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p15-d2",
+          "date": "2027-02-09",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p15-d3",
+          "date": "2027-02-10",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 8 min tröskel",
+          "plannedDistanceKm": 9,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning, 3 × 8 min i 5:20–5:30 min/km, 2 min joggvila och 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "3 × 8 min tröskel",
+              "pace": "5:20–5:30 min/km",
+              "rpe": "6–7",
+              "durationMinutes": 24
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p15-d4",
+          "date": "2027-02-11",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p15-d5",
+          "date": "2027-02-12",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "10 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p15-d6",
+          "date": "2027-02-13",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p15-d7",
+          "date": "2027-02-14",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 16,
+      "phase": "skidsemester",
+      "phaseWeek": 1,
+      "startDate": "2027-02-15",
+      "endDate": "2027-02-21",
+      "lighterWeek": true,
+      "plannedRunningKm": 0,
+      "sessions": [
+        {
+          "id": "p16-d1",
+          "date": "2027-02-15",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d2",
+          "date": "2027-02-16",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d3",
+          "date": "2027-02-17",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d4",
+          "date": "2027-02-18",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d5",
+          "date": "2027-02-19",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d6",
+          "date": "2027-02-20",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Skidsemester – träningsuppehåll",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        },
+        {
+          "id": "p16-d7",
+          "date": "2027-02-21",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vilodag efter skidsemestern",
+          "instructions": "Ingen schemalagd löpning eller spinning. Skidåkning frivillig."
+        }
+      ]
+    },
+    {
+      "week": 17,
+      "phase": "återgång",
+      "phaseWeek": 1,
+      "startDate": "2027-02-22",
+      "endDate": "2027-02-28",
+      "lighterWeek": true,
+      "plannedRunningKm": 24,
+      "sessions": [
+        {
+          "id": "p17-d1",
+          "date": "2027-02-22",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p17-d2",
+          "date": "2027-02-23",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p17-d3",
+          "date": "2027-02-24",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans med lätt fartökning",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "Kort, kontrollerad fartökning utan tröskelpress efter skiduppehållet.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 7,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p17-d4",
+          "date": "2027-02-25",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p17-d5",
+          "date": "2027-02-26",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
+          "distanceIsEstimate": true,
+          "instructions": "5 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p17-d6",
+          "date": "2027-02-27",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 8,
+          "distanceIsEstimate": true,
+          "instructions": "8 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 8,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p17-d7",
+          "date": "2027-02-28",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 18,
+      "phase": "halvmaraton",
+      "phaseWeek": 1,
+      "startDate": "2027-03-01",
+      "endDate": "2027-03-07",
+      "lighterWeek": false,
+      "plannedRunningKm": 31,
+      "sessions": [
+        {
+          "id": "p18-d1",
+          "date": "2027-03-01",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p18-d2",
+          "date": "2027-03-02",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p18-d3",
+          "date": "2027-03-03",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "4 × 4 min intervaller",
+          "plannedDistanceKm": 9,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning, 4 × 4 min kontrollerat snabbt (5:15–5:25 min/km), 2 min joggvila, 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "4 × 4 min",
+              "pace": "5:15–5:25",
+              "rpe": "6–7",
+              "durationMinutes": 16
+            },
+            {
+              "kind": "recovery",
+              "label": "3 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 6
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p18-d4",
+          "date": "2027-03-04",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p18-d5",
+          "date": "2027-03-05",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
+          "distanceIsEstimate": true,
+          "instructions": "6 km lugn distans, RPE 3–4. Mot slutet 4 × 20 sek stegringar, 60–90 sek lätt jogg/gång mellan. Utgår om passet ersätts med spinning.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 6,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "strides",
+              "label": "Stegringslopp",
+              "pace": "Snabbt men avslappnat",
+              "rpe": "6–7",
+              "durationMinutes": 1.3333333333333333
+            }
+          ]
+        },
+        {
+          "id": "p18-d6",
+          "date": "2027-03-06",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 12,
+          "distanceIsEstimate": true,
+          "instructions": "12 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 12,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p18-d7",
+          "date": "2027-03-07",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 19,
+      "phase": "halvmaraton",
+      "phaseWeek": 2,
+      "startDate": "2027-03-08",
+      "endDate": "2027-03-14",
+      "lighterWeek": false,
+      "plannedRunningKm": 34,
+      "sessions": [
+        {
+          "id": "p19-d1",
+          "date": "2027-03-08",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p19-d2",
+          "date": "2027-03-09",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p19-d3",
+          "date": "2027-03-10",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 8 min HM-fart",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning, 3 × 8 min i halvmaratonfart 5:38–5:41, 2 min joggvila, 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "hm",
+              "label": "3 × 8 min HM-fart",
+              "pace": "5:38–5:41",
+              "rpe": "5–6",
+              "durationMinutes": 24
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p19-d4",
+          "date": "2027-03-11",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p19-d5",
+          "date": "2027-03-12",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
+          "distanceIsEstimate": true,
+          "instructions": "6 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p19-d6",
+          "date": "2027-03-13",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 14,
+          "distanceIsEstimate": true,
+          "instructions": "14 km. Progressivt långpass: lugn start och därefter 3 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 11,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 3,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p19-d7",
+          "date": "2027-03-14",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 20,
+      "phase": "halvmaraton",
+      "phaseWeek": 3,
+      "startDate": "2027-03-15",
+      "endDate": "2027-03-21",
+      "lighterWeek": false,
+      "plannedRunningKm": 36,
+      "sessions": [
+        {
+          "id": "p20-d1",
+          "date": "2027-03-15",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p20-d2",
+          "date": "2027-03-16",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p20-d3",
+          "date": "2027-03-17",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "5 × 4 min intervaller",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 5 × 4 min i ca 5:15–5:25, 2 min joggvila, 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "5 × 4 min intervaller",
+              "pace": "5:15–5:25",
+              "rpe": "6–7",
+              "durationMinutes": 20
+            },
+            {
+              "kind": "recovery",
+              "label": "4 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 8
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p20-d4",
+          "date": "2027-03-18",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p20-d5",
+          "date": "2027-03-19",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
+          "distanceIsEstimate": true,
+          "instructions": "6 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p20-d6",
+          "date": "2027-03-20",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 16,
+          "distanceIsEstimate": true,
+          "instructions": "16 km. Progressivt långpass: lugn start och därefter 4 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 12,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 4,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p20-d7",
+          "date": "2027-03-21",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 21,
+      "phase": "halvmaraton",
+      "phaseWeek": 4,
+      "startDate": "2027-03-22",
+      "endDate": "2027-03-28",
+      "lighterWeek": true,
+      "plannedRunningKm": 29,
+      "sessions": [
+        {
+          "id": "p21-d1",
+          "date": "2027-03-22",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p21-d2",
+          "date": "2027-03-23",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p21-d3",
+          "date": "2027-03-24",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "20 min kontrollerat tempo",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "Återhämtningsvecka: 15 min uppvärmning, 20 min tempo i ca 5:35–5:45, 10 min nedjogg. RPE 5–6.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "tempo",
+              "label": "20 min tempo",
+              "pace": "5:35–5:45",
+              "rpe": "5–6",
+              "durationMinutes": 20
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p21-d4",
+          "date": "2027-03-25",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p21-d5",
+          "date": "2027-03-26",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
+          "distanceIsEstimate": true,
+          "instructions": "5 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p21-d6",
+          "date": "2027-03-27",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 13,
+          "distanceIsEstimate": true,
+          "instructions": "13 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 13,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p21-d7",
+          "date": "2027-03-28",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 22,
+      "phase": "halvmaraton",
+      "phaseWeek": 5,
+      "startDate": "2027-03-29",
+      "endDate": "2027-04-04",
+      "lighterWeek": false,
+      "plannedRunningKm": 38,
+      "sessions": [
+        {
+          "id": "p22-d1",
+          "date": "2027-03-29",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p22-d2",
+          "date": "2027-03-30",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p22-d3",
+          "date": "2027-03-31",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 10 min tröskel",
+          "plannedDistanceKm": 11,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 3 × 10 min tröskel 5:20–5:30 med 2 min joggvila; 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "3 × 10 min tröskel",
+              "pace": "5:20–5:30",
+              "rpe": "6–7",
+              "durationMinutes": 30
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p22-d4",
+          "date": "2027-04-01",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p22-d5",
+          "date": "2027-04-02",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
+          "distanceIsEstimate": true,
+          "instructions": "6 km lugn distans, RPE 3–4. Mot slutet 4 × 20 sek stegringar, 60–90 sek lätt jogg/gång mellan. Utgår om passet ersätts med spinning.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 6,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "strides",
+              "label": "Stegringslopp",
+              "pace": "Snabbt men avslappnat",
+              "rpe": "6–7",
+              "durationMinutes": 1.3333333333333333
+            }
+          ]
+        },
+        {
+          "id": "p22-d6",
+          "date": "2027-04-03",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 17,
+          "distanceIsEstimate": true,
+          "instructions": "17 km. Progressivt långpass: lugn start och därefter 5 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 12,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 5,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p22-d7",
+          "date": "2027-04-04",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 23,
+      "phase": "halvmaraton",
+      "phaseWeek": 6,
+      "startDate": "2027-04-05",
+      "endDate": "2027-04-11",
+      "lighterWeek": false,
+      "plannedRunningKm": 40,
+      "sessions": [
+        {
+          "id": "p23-d1",
+          "date": "2027-04-05",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p23-d2",
+          "date": "2027-04-06",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p23-d3",
+          "date": "2027-04-07",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "4 × 1 km halvmaratonfart",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 4 × 1 km vid 5:38–5:41 med 2 min joggvila; 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "hm",
+              "label": "4 × 1 km HM-fart",
+              "distanceKm": 4,
+              "pace": "5:38–5:41",
+              "rpe": "5–6"
+            },
+            {
+              "kind": "recovery",
+              "label": "3 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 6
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p23-d4",
+          "date": "2027-04-08",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p23-d5",
+          "date": "2027-04-09",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "7 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p23-d6",
+          "date": "2027-04-10",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 19,
+          "distanceIsEstimate": true,
+          "instructions": "19 km. Progressivt långpass: lugn start och därefter 5 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 14,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 5,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p23-d7",
+          "date": "2027-04-11",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 24,
+      "phase": "halvmaraton",
+      "phaseWeek": 7,
+      "startDate": "2027-04-12",
+      "endDate": "2027-04-18",
+      "lighterWeek": false,
+      "plannedRunningKm": 42,
+      "sessions": [
+        {
+          "id": "p24-d1",
+          "date": "2027-04-12",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p24-d2",
+          "date": "2027-04-13",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p24-d3",
+          "date": "2027-04-14",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "2 × 15 min tröskel",
+          "plannedDistanceKm": 11,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 2 × 15 min tröskel 5:20–5:30, 3 min joggvila; 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "2 × 15 min tröskel",
+              "pace": "5:20–5:30",
+              "rpe": "6–7",
+              "durationMinutes": 30
+            },
+            {
+              "kind": "recovery",
+              "label": "3 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 3
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p24-d4",
+          "date": "2027-04-15",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p24-d5",
+          "date": "2027-04-16",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "7 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p24-d6",
+          "date": "2027-04-17",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 20,
+          "distanceIsEstimate": true,
+          "instructions": "20 km. Progressivt långpass: lugn start och därefter 6 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 14,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 6,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p24-d7",
+          "date": "2027-04-18",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 25,
+      "phase": "halvmaraton",
+      "phaseWeek": 8,
+      "startDate": "2027-04-19",
+      "endDate": "2027-04-25",
+      "lighterWeek": true,
+      "plannedRunningKm": 27.5,
+      "sessions": [
+        {
+          "id": "p25-d1",
+          "date": "2027-04-19",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p25-d2",
+          "date": "2027-04-20",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p25-d3",
+          "date": "2027-04-21",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Kort fartpass inför Kungsbackaloppet",
+          "plannedDistanceKm": 8,
+          "distanceIsEstimate": true,
+          "instructions": "15 min lugnt; 4 × 3 min i kontrollerat 10 km-tempo, 2 min joggvila; 10 min nedjogg. Pressa inte inför lördagsloppet.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "4 × 3 min",
+              "pace": "Kontrollerat 10 km-tempo",
+              "rpe": "6–7",
+              "durationMinutes": 12
+            },
+            {
+              "kind": "recovery",
+              "label": "3 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 6
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p25-d4",
+          "date": "2027-04-22",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p25-d5",
+          "date": "2027-04-23",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 5,
+          "distanceIsEstimate": true,
+          "instructions": "5 km lugn distans, RPE 3–4.  Prioritera återhämtning inför B-loppet.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p25-d6",
+          "date": "2027-04-24",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Kungsbackaloppet · 10,5 km",
+          "plannedDistanceKm": 10.5,
+          "distanceIsEstimate": true,
+          "instructions": "10.5 km. Kungsbackaloppet 10,5 km – B-lopp, formtest inför Göteborgsvarvet. Ersätter långpasset.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "race",
+              "label": "Kungsbackaloppet",
+              "distanceKm": 10.5,
+              "pace": "Efter dagsform",
+              "rpe": "7–9"
+            }
+          ]
+        },
+        {
+          "id": "p25-d7",
+          "date": "2027-04-25",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 26,
+      "phase": "halvmaraton",
+      "phaseWeek": 9,
+      "startDate": "2027-04-26",
+      "endDate": "2027-05-02",
+      "lighterWeek": false,
+      "plannedRunningKm": 39,
+      "sessions": [
+        {
+          "id": "p26-d1",
+          "date": "2027-04-26",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p26-d2",
+          "date": "2027-04-27",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p26-d3",
+          "date": "2027-04-28",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 8 min halvmaratonfart",
+          "plannedDistanceKm": 10,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 3 × 8 min i 5:38–5:41 med 2 min joggvila, 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "hm",
+              "label": "3 × 8 min HM-fart",
+              "pace": "5:38–5:41",
+              "rpe": "5–6",
+              "durationMinutes": 24
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p26-d4",
+          "date": "2027-04-29",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p26-d5",
+          "date": "2027-04-30",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "7 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p26-d6",
+          "date": "2027-05-01",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 18,
+          "distanceIsEstimate": true,
+          "instructions": "18 km. Progressivt långpass: lugn start och därefter 6 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 12,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 6,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p26-d7",
+          "date": "2027-05-02",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 27,
+      "phase": "halvmaraton",
+      "phaseWeek": 10,
+      "startDate": "2027-05-03",
+      "endDate": "2027-05-09",
+      "lighterWeek": false,
+      "plannedRunningKm": 43,
+      "sessions": [
+        {
+          "id": "p27-d1",
+          "date": "2027-05-03",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p27-d2",
+          "date": "2027-05-04",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p27-d3",
+          "date": "2027-05-05",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 1600 m intervaller",
+          "plannedDistanceKm": 11,
+          "distanceIsEstimate": true,
+          "instructions": "15 min uppvärmning; 3 × 1600 m i ca 5:15–5:25 min/km; 2 min joggvila, 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "work",
+              "label": "3 × 1600 m",
+              "distanceKm": 4.8,
+              "pace": "5:15–5:25",
+              "rpe": "6–7"
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p27-d4",
+          "date": "2027-05-06",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p27-d5",
+          "date": "2027-05-07",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "7 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p27-d6",
+          "date": "2027-05-08",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 21,
+          "distanceIsEstimate": true,
+          "instructions": "21 km. Progressivt långpass: lugn start och därefter 6 km mot halvmaratonfart (5:38–5:41 min/km). Snabb avslutning är valfri.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 15,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "hm",
+              "label": "Halvmaratonfart",
+              "distanceKm": 6,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "5–6"
+            }
+          ]
+        },
+        {
+          "id": "p27-d7",
+          "date": "2027-05-09",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 28,
+      "phase": "halvmaraton",
+      "phaseWeek": 11,
+      "startDate": "2027-05-10",
+      "endDate": "2027-05-16",
+      "lighterWeek": true,
+      "plannedRunningKm": 31,
+      "sessions": [
+        {
+          "id": "p28-d1",
+          "date": "2027-05-10",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p28-d2",
+          "date": "2027-05-11",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p28-d3",
+          "date": "2027-05-12",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "4 × 3 min intervaller",
+          "plannedDistanceKm": 8,
+          "distanceIsEstimate": true,
+          "instructions": "Nedtrappning: 10 min uppvärmning, 4 × 3 min kontrollerat 5:15–5:25, 2 min joggvila; 10 min nedjogg.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            },
+            {
+              "kind": "work",
+              "label": "4 × 3 min",
+              "pace": "5:15–5:25",
+              "rpe": "6–7",
+              "durationMinutes": 12
+            },
+            {
+              "kind": "recovery",
+              "label": "3 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 6
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p28-d4",
+          "date": "2027-05-13",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p28-d5",
+          "date": "2027-05-14",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 6,
+          "distanceIsEstimate": true,
+          "instructions": "6 km lugn distans, RPE 3–4. ",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 55,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p28-d6",
+          "date": "2027-05-15",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Långpass",
+          "plannedDistanceKm": 13,
+          "distanceIsEstimate": true,
+          "instructions": "13 km. Lugnt samtalstempo, normalt RPE 3–4.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "distanceKm": 13,
+              "pace": "Prattempo",
+              "rpe": "3–4"
+            }
+          ]
+        },
+        {
+          "id": "p28-d7",
+          "date": "2027-05-16",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Vila",
+          "instructions": "Vilodag. Ingen obligatorisk träning."
+        }
+      ]
+    },
+    {
+      "week": 29,
+      "phase": "halvmaraton",
+      "phaseWeek": 12,
+      "startDate": "2027-05-17",
+      "endDate": "2027-05-23",
+      "lighterWeek": true,
+      "plannedRunningKm": 36.0975,
+      "sessions": [
+        {
+          "id": "p29-d1",
+          "date": "2027-05-17",
+          "dayOfWeek": 1,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Återhämtning",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Ca 4 km mycket lugnt, RPE 2–3. Enbensstyrka genomförs separat och följs i Garmin.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 30,
+            "instructions": "25–40 min lugn spinning, RPE 2–3.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          }
+        },
+        {
+          "id": "p29-d2",
+          "date": "2027-05-18",
+          "dayOfWeek": 2,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Power & Strength · EMOM 24 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p29-d3",
+          "date": "2027-05-19",
+          "dayOfWeek": 3,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "3 × 5 min halvmaratonfart",
+          "plannedDistanceKm": 7,
+          "distanceIsEstimate": true,
+          "instructions": "Tävlingsvecka: 10 min lugnt, 3 × 5 min i 5:38–5:41 med 2 min joggvila; 10 min nedjogg. Känn dig pigg efteråt.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 50,
+            "instructions": "Lugn uppvärmning, kontrollerat arbete, avsluta lugnt.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "warmup",
+              "label": "Uppvärmning",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            },
+            {
+              "kind": "hm",
+              "label": "3 × 5 min HM-fart",
+              "pace": "5:38–5:41",
+              "rpe": "5–6",
+              "durationMinutes": 15
+            },
+            {
+              "kind": "recovery",
+              "label": "2 × 2 min joggvila",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 4
+            },
+            {
+              "kind": "cooldown",
+              "label": "Nedjogg",
+              "pace": "Lugnt",
+              "rpe": "2–3",
+              "durationMinutes": 10
+            }
+          ]
+        },
+        {
+          "id": "p29-d4",
+          "date": "2027-05-20",
+          "dayOfWeek": 4,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "stronglifts",
+          "title": "KB Upper Body & Core · AMRAP 20 min",
+          "instructions": "Styrkepass via Garmin, ingen separat registrering i Vinterpuls."
+        },
+        {
+          "id": "p29-d5",
+          "date": "2027-05-21",
+          "dayOfWeek": 5,
+          "timeOfDay": "lunch",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Lugn distans",
+          "plannedDistanceKm": 4,
+          "distanceIsEstimate": true,
+          "instructions": "Frivillig mycket lugn jogg (kan hoppas över).",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 40,
+            "instructions": "40–60 min lätt spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "optional": true
+        },
+        {
+          "id": "p29-d6",
+          "date": "2027-05-22",
+          "dayOfWeek": 6,
+          "timeOfDay": "flexible",
+          "loggingMode": "full",
+          "type": "running",
+          "title": "Göteborgsvarvet · 21,0975 km",
+          "plannedDistanceKm": 21.0975,
+          "distanceIsEstimate": true,
+          "instructions": "21.0975 km. Göteborgsvarvet. A-lopp. Måltid under 2 timmar. Satsa på jämn fart 5:38–5:41 min/km efter dagsform.",
+          "spinningAlternative": {
+            "type": "spinning",
+            "durationMinutes": 80,
+            "instructions": "60–90 min lugn spinning, RPE 3–4.",
+            "loggingMode": "full",
+            "countsAsRunningKm": false
+          },
+          "segments": [
+            {
+              "kind": "race",
+              "label": "Göteborgsvarvet",
+              "distanceKm": 21.0975,
+              "pace": "5:38–5:41 min/km",
+              "rpe": "7–9"
+            }
+          ]
+        },
+        {
+          "id": "p29-d7",
+          "date": "2027-05-23",
+          "dayOfWeek": 7,
+          "timeOfDay": "flexible",
+          "loggingMode": "none",
+          "type": "rest",
+          "title": "Återhämtning efter Göteborgsvarvet",
+          "instructions": "Återhämtning efter huvudloppet."
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "digital-varvetmilen-2027",
+      "name": "Digitala Varvetmilen – seedning",
+      "distanceKm": 10,
+      "status": "planned",
+      "date": null,
+      "description": "Separat planerat mål: genomför 10 km och registrera via Digitala Varvetmilen. Markeras inte automatiskt godkänt eller genomfört."
+    },
+    {
+      "id": "kungsbackaloppet-2027",
+      "name": "Kungsbackaloppet",
+      "date": "2027-04-24",
+      "distanceKm": 10.5,
+      "priority": "B",
+      "status": "planned",
+      "description": "Formtest. Ersätter långpasset denna vecka."
+    },
+    {
+      "id": "goteborgsvarvet-2027",
+      "name": "Göteborgsvarvet",
+      "date": "2027-05-22",
+      "distanceKm": 21.0975,
+      "priority": "A",
+      "goal": "sub 2:00",
+      "status": "planned",
+      "description": "Huvudlopp. Målfart ungefär 5:38–5:41 min/km."
+    }
+  ]
+}
