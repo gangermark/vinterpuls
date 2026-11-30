@@ -552,7 +552,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -617,14 +617,31 @@
           "title": "Lugn distans",
           "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "6 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform. Mot slutet av passet: 4 × 20 sek stegringar, snabbt men avslappnat utan maximal sprint, 60–90 sek gång eller mycket lugn jogg mellan repetitionerna. Stegringarna utgår om du väljer spinning.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "50 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
-          }
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "pace": "Prattempo",
+              "rpe": "3–4",
+              "distanceKm": 6
+            },
+            {
+              "kind": "strides",
+              "label": "4 × 20 sek stegringar",
+              "durationMinutes": 1.3333333333333333,
+              "pace": "Snabbt men avslappnat",
+              "rpe": "6–7",
+              "recovery": "60–90 sek gång eller mycket lugn jogg mellan varje repetition. Utgår om spinning väljs."
+            }
+          ]
         },
         {
           "id": "w05-d6",
@@ -640,7 +657,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -676,7 +693,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -757,11 +774,11 @@
           "title": "Lugn distans",
           "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "6 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "50 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -773,17 +790,33 @@
           "timeOfDay": "flexible",
           "loggingMode": "full",
           "type": "running",
-          "title": "Långpass",
+          "title": "Progressivt långpass",
           "plannedDistanceKm": 14,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
+          "instructions": "14 km totalt. Första 11 km lugn distans i 6:45–7:10 min/km, RPE 3–4. Sista 3 km i steady pace 6:10–6:25 min/km, RPE 4–5. Den snabbare avslutningen är frivillig; genomför gärna hela passet lugnt om återhämtningen kräver det.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
-          }
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 11,
+              "pace": "6:45–7:10 min/km",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "steady",
+              "label": "Valfri snabbare avslutning",
+              "distanceKm": 3,
+              "pace": "6:10–6:25 min/km",
+              "rpe": "4–5"
+            }
+          ]
         },
         {
           "id": "w06-d7",
@@ -800,7 +833,7 @@
     {
       "week": 7,
       "lighterWeek": false,
-      "plannedRunningKm": 35,
+      "plannedRunningKm": 36,
       "sessions": [
         {
           "id": "w07-d5-recovery",
@@ -816,7 +849,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -879,13 +912,13 @@
           "loggingMode": "full",
           "type": "running",
           "title": "Lugn distans",
-          "plannedDistanceKm": 6,
+          "plannedDistanceKm": 7,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "7 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 55,
+            "instructions": "55 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -904,7 +937,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -940,7 +973,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1005,11 +1038,11 @@
           "title": "Lugn distans",
           "plannedDistanceKm": 5,
           "distanceIsEstimate": true,
-          "instructions": "Ca 5 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "5 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 40,
+            "instructions": "40 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1028,7 +1061,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1064,7 +1097,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1145,11 +1178,11 @@
           "title": "Lugn distans",
           "plannedDistanceKm": 6,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "6 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "50 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1161,17 +1194,33 @@
           "timeOfDay": "flexible",
           "loggingMode": "full",
           "type": "running",
-          "title": "Långpass",
+          "title": "Progressivt långpass",
           "plannedDistanceKm": 14,
           "distanceIsEstimate": false,
-          "instructions": "Lugnt samtalstempo, huvudsakligen RPE 3–4.",
+          "instructions": "14 km totalt. Första 11 km lugn distans i 6:45–7:10 min/km, RPE 3–4. Sista 3 km i steady pace 6:10–6:25 min/km, RPE 4–5. Den snabbare avslutningen är frivillig; genomför gärna hela passet lugnt om återhämtningen kräver det.",
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
-          }
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn inledning",
+              "distanceKm": 11,
+              "pace": "6:45–7:10 min/km",
+              "rpe": "3–4"
+            },
+            {
+              "kind": "steady",
+              "label": "Valfri snabbare avslutning",
+              "distanceKm": 3,
+              "pace": "6:10–6:25 min/km",
+              "rpe": "4–5"
+            }
+          ]
         },
         {
           "id": "w09-d7",
@@ -1188,7 +1237,7 @@
     {
       "week": 10,
       "lighterWeek": false,
-      "plannedRunningKm": 35,
+      "plannedRunningKm": 36,
       "sessions": [
         {
           "id": "w10-d5-recovery",
@@ -1204,7 +1253,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1267,16 +1316,33 @@
           "loggingMode": "full",
           "type": "running",
           "title": "Lugn distans",
-          "plannedDistanceKm": 6,
+          "plannedDistanceKm": 7,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "7 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform. Mot slutet av passet: 4 × 20 sek stegringar, snabbt men avslappnat utan maximal sprint, 60–90 sek gång eller mycket lugn jogg mellan repetitionerna. Stegringarna utgår om du väljer spinning.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 55,
+            "instructions": "55 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
-          }
+          },
+          "segments": [
+            {
+              "kind": "easy",
+              "label": "Lugn distans",
+              "pace": "Prattempo",
+              "rpe": "3–4",
+              "distanceKm": 7
+            },
+            {
+              "kind": "strides",
+              "label": "4 × 20 sek stegringar",
+              "durationMinutes": 1.3333333333333333,
+              "pace": "Snabbt men avslappnat",
+              "rpe": "6–7",
+              "recovery": "60–90 sek gång eller mycket lugn jogg mellan varje repetition. Utgår om spinning väljs."
+            }
+          ]
         },
         {
           "id": "w10-d6",
@@ -1292,7 +1358,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1328,7 +1394,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1361,14 +1427,14 @@
           "timeOfDay": "lunch",
           "loggingMode": "full",
           "type": "running",
-          "title": "3 × 12 minuter tröskel",
-          "plannedDistanceKm": 11,
+          "title": "3 × 10–12 minuter tröskel",
+          "plannedDistanceKm": 10,
           "distanceIsEstimate": true,
-          "instructions": "Vecka 11. Uppvärmning: 15 min lugn jogg. Intervaller: 3 × 12 minuter tröskel. Aktiv vila: 2–3 min lugn jogg mellan intervallerna (2 vilor). Nedjogg: 10 min. Måltempo: 5:20–5:30 min/km. Effektiv tröskeltid: 36 min. Intensitet: RPE 6–7. Anpassning vid otillräcklig återhämtning: korta till 3 × 10 minuter (30 min effektiv tröskeltid). Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmins uppskattade laktattröskel: 5:14 min/km och 173 bpm (referens, inte ett pulsmål).",
+          "instructions": "Vecka 11. Uppvärmning: 15 min lugn jogg. Standard: 3 × 10 minuter tröskel. Vid god återhämtning: 3 × 12 minuter. Aktiv vila: 2–3 min lugn jogg mellan intervallerna. Nedjogg: 10 min. Måltempo: 5:20–5:30 min/km. Effektiv tröskeltid: 30 min som standard, 36 min vid förlängning. Intensitet: RPE 6–7. Spring kontrollerat med jämn ansträngning. Anpassa tempot efter dagsform och terräng. Målet är RPE 6–7 och att kunna avsluta sista intervallen utan maximal ansträngning. Pulsen är endast ett sekundärt riktvärde. Garmin uppskattad laktattröskel: 5:14 min/km och 173 bpm.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 65,
-            "instructions": "15 min lugnt, 3 × 12 min kontrollerat arbete med 2 min lugn cykling mellan intervallerna, därefter 10 min lugnt. Totalt 65 min. Korta till 3 × 10 min vid behov.",
+            "durationMinutes": 60,
+            "instructions": "15 min lugnt, 3 × 10 min kontrollerat arbete med 2–3 min lugn cykling mellan intervallerna, 10 min nedvarvning. Vid god återhämtning kan huvuddelarna förlängas till 12 min.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1391,13 +1457,13 @@
           "loggingMode": "full",
           "type": "running",
           "title": "Lugn distans",
-          "plannedDistanceKm": 6,
+          "plannedDistanceKm": 7,
           "distanceIsEstimate": true,
-          "instructions": "Ca 6 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "7 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 55,
+            "instructions": "55 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1416,7 +1482,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1452,7 +1518,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 30,
-            "instructions": "30 min mycket lugn spinning med lätt motstånd och jämn trampning, utan intervaller.",
+            "instructions": "25–40 min mycket lugn spinning, RPE 2–3. Spinning ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1517,11 +1583,11 @@
           "title": "Lugn distans",
           "plannedDistanceKm": 5,
           "distanceIsEstimate": true,
-          "instructions": "Ca 5 km lugn distans i prattempo, RPE 3–4. Håll låg belastning inför lördagens långpass.",
+          "instructions": "5 km lugn distans, RPE 3–4. Håll prattempo och anpassa efter dagsform.",
           "spinningAlternative": {
             "type": "spinning",
-            "durationMinutes": 50,
-            "instructions": "Lugn sammanhängande cykling.",
+            "durationMinutes": 40,
+            "instructions": "40 min lugn spinning, RPE 3–4. Inga löpkilometer räknas.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
@@ -1540,7 +1606,7 @@
           "spinningAlternative": {
             "type": "spinning",
             "durationMinutes": 75,
-            "instructions": "Lugn sammanhängande cykling.",
+            "instructions": "60–90 min lugn spinning, RPE 3–4, om långpasset ersätts på grund av mycket dåligt väder. Ger inga löpkilometer.",
             "loggingMode": "full",
             "countsAsRunningKm": false
           }
