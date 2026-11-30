@@ -1,4 +1,5 @@
 import './test-hills.mjs';
+import './test-future.mjs';
 import ts from 'typescript';
 import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -7,9 +8,10 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const temp=mkdtempSync(join(tmpdir(),'vinterpuls-test-'));
 const program=JSON.parse(readFileSync('src/program.json','utf8'));
+const future=JSON.parse(readFileSync('src/futureProgram.json','utf8'));
 const programId='vinter-2026-12v';
 async function moduleFrom(name){
- let source=readFileSync(`src/${name}.ts`,'utf8').replace("import program from './program.json';",`const program=${JSON.stringify(program)};`).replace("import {programId,type Entry} from './store';",`const programId='${programId}'; type Entry=any;`);
+ let source=readFileSync(`src/${name}.ts`,'utf8').replace("import program from './program.json';",`const program=${JSON.stringify(program)};`).replace("import future from './futureProgram.json';",`const future=${JSON.stringify(future)};`).replace("import {programId,type Entry} from './store';",`const programId='${programId}'; type Entry=any;`);
  const output=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const file=join(temp,name+'.mjs');writeFileSync(file,output);return import(pathToFileURL(file));
 }
