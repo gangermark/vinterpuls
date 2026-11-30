@@ -16,7 +16,7 @@ import {possibleDuplicates,backupSnapshot,backupStatus} from './trainingAssist';
 import {HillDetails,type HillIntervals} from './HillDetails';
 type Session=typeof program.weeks[number]['sessions'][number] & {hillIntervals?:HillIntervals;segments?:TrainingSegment[];optional?:boolean};
 const allWeeks:any[]=[...program.weeks,...future.weeks];
-const weekStart=(w:any)=>w.startDate??weekStart(w);
+const weekStart=(w:any):string=>w.startDate??w.sessions[0].date;
 const weekEnd=(w:any)=>w.endDate??w.sessions[w.sessions.length-1].date;
 const all:Session[]=allWeeks.flatMap(w=>w.sessions);const days=['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
 const localDate=()=>new Date().toLocaleDateString('sv-SE');
