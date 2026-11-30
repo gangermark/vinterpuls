@@ -24,3 +24,22 @@
   .chart .bars .barcol{flex:0 0 calc((100% - 5 * 8px) / 6);min-width:0;scroll-snap-align:start}
   .chart .bars .barcol>span{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
 }
+
+
+/* Träningsfaser och passens delmoment – följer befintligt mörka tema. */
+.race-goals{border:1px solid var(--border);border-radius:17px;padding:22px;background:#172820;margin-bottom:24px}
+.race-goal-header{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.race-goal-header strong{font-size:20px}.race-goal-header p,.race-goal small{color:var(--muted);line-height:1.55}
+.race-countdown{text-align:center;background:#263f30;border-radius:12px;padding:12px 18px;min-width:100px}
+.race-countdown strong{display:block;font-size:30px;color:#a7d989}.race-countdown small{display:block;color:var(--muted)}
+.race-goal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.race-goal{display:flex;flex-direction:column;gap:5px;border:1px solid var(--border);border-radius:10px;padding:13px;background:#1a2e24}
+.race-goal strong{font-size:15px}.race-goal span{font-size:13px;color:#a7d989}
+.segment-details .muted{line-height:1.65}
+.segment-list{display:flex;flex-direction:column;gap:9px;margin:16px 0}
+.segment-item{padding:12px 14px;background:#24372c;border:1px solid var(--border);border-radius:11px}
+.segment-item strong{display:block;font-size:15px;margin-bottom:7px}
+.segment-item>div{display:flex;flex-wrap:wrap;gap:6px}
+.segment-item span{padding:4px 8px;border-radius:6px;background:#344c3a;color:#ecf3e7;font-size:13px}
+.segment-item small{display:block;color:var(--muted);margin-top:7px;line-height:1.5}
+@media(max-width:760px){.race-goals{padding:17px}.race-goal-header strong{font-size:17px}.race-countdown strong{font-size:25px}}
