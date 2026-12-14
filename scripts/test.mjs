@@ -17,14 +17,14 @@ async function moduleFrom(name){
 }
 try {
  const {suggestSessions,possibleDuplicates,backupSnapshot,backupStatus}=await moduleFrom('trainingAssist');
- const {scheduledSessions,validateSchedule}=await moduleFrom('schedule');
+ const {scheduledSessions,validateSchedule,validateFridayDistances}=await moduleFrom('schedule');
  const {validateActivities,unimported}=await moduleFrom('garmin');
  const {validateImport}=await moduleFrom('importLog');
  const {summarizeWeek,entriesBetween,performedDate}=await moduleFrom('summary');
  const sessions=program.weeks.flatMap(w=>w.sessions);
  assert.equal(program.weeks.length,12);assert.equal(sessions.length,96);assert.equal(new Set(sessions.map(s=>s.date)).size,84);
  assert.equal(sessions.filter(s=>s.id.endsWith('-d5-recovery')).length,12);
- assert(program.weeks.every(w=>{const recovery=w.sessions.find(s=>s.id.endsWith('-d5-recovery'));return recovery?.type==='running'&&recovery.loggingMode==='full'&&recovery.plannedDistanceKm===4&&recovery.spinningAlternative?.durationMinutes===30&&recovery.spinningAlternative?.countsAsRunningKm===false&&w.plannedRunningKm===w.sessions.filter(s=>s.type==='running').reduce((sum,s)=>sum+(s.plannedDistanceKm||0),0)}));
+ assert(program.weeks.every(w=>{const recovery=w.sessions.find(s=>s.id.endsWith('-d5-recovery'));return recovery?.type==='running'&&recovery.loggingMode==='full'&&recovery.plannedDistanceKm===4&&recovery.spinningAlternative?.durationMinutes===30&&recovery.spinningAlternative?.countsAsRunningKm===false&&w.plannedRunningKm===w.sessions.filter(s=>s.type==='running'&&!s.archived).reduce((sum,s)=>sum+(s.plannedDistanceKm||0),0)}));
  assert(sessions.filter(s=>s.type==='stronglifts').every(s=>s.loggingMode==='none'));
  assert(sessions.filter(s=>s.type==='runningStrength').every(s=>s.loggingMode==='checkbox'));
  const run={sessionId:'w01-d1',programId,completed:true,activityType:'running',distanceKm:6.5,durationMinutes:40,notes:'Test'};
@@ -57,6 +57,16 @@ try {
  const shifted=scheduledSessions(sessions,plan);
  assert.equal(shifted.length,96);assert.equal(shifted.filter(s=>s.date==='2026-11-13').length,4);
  assert.equal(sessions.find(s=>s.id==='w01-d1').date,'2026-11-02');
+ assert.deepEqual(validateFridayDistances({'w07-d3':6,'w12-d3':4}),{'w07-d3':6,'w12-d3':4});
+ for(const value of [null,{'w06-d3':5},{'w07-d3':7},{'w07-d1':4}])assert.throws(()=>validateFridayDistances(value));
+ const winterLong=sessions.find(x=>x.id==='w07-d6');
+ const movedLong=scheduledSessions(sessions,{'w07-d6':'2026-12-20'}).find(x=>x.id==='w07-d6');
+ assert.equal(movedLong.date,'2026-12-20');assert.equal(movedLong.plannedDistanceKm,winterLong.plannedDistanceKm);
+ assert.deepEqual(movedLong.segments,winterLong.segments);
+ assert.equal(scheduledSessions(sessions,{'w07-d6':'2026-12-20'}).filter(x=>x.id==='w07-d6').length,1);
+ assert.equal(performedDate({...run,sessionId:'w07-d6',performedDate:'2026-12-19'},sessions),'2026-12-19');
+ assert.equal(summarizeWeek([{...spin,sessionId:'w07-d3',performedDate:'2026-12-18'}]).runningKm,0);
+
  assert.equal(performedDate(run,sessions),'2026-11-02');
  assert.deepEqual(validateSchedule(JSON.parse(JSON.stringify({schedule:plan})).schedule,sessions),plan);
  const planning=sessions.map(s=>({...s}));
