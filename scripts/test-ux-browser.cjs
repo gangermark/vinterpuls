@@ -21,8 +21,11 @@ const url=process.env.UX_TEST_URL??'http://127.0.0.1:4173/';
    await running.click();
    const dialog=page.locator('dialog[aria-labelledby="modal-title"]');
    assert(await dialog.evaluate(el=>el.matches(':modal')),'Passdialog ska vara riktig modal');
+   await page.keyboard.press('Tab');
+   assert(await dialog.evaluate(el=>el.contains(document.activeElement)),'Tangentbordsfokus stannar i passdialogen');
    await page.keyboard.press('Escape');
    assert.equal(await dialog.count(),0,'Escape stänger passdialog');
+   assert(await page.evaluate(()=>document.activeElement?.classList.contains('session-open')),'Fokus återgår till öppnaknappen');
    await page.locator('.session.running .session-planning .move-date').first().click();
    const moving=page.locator('dialog[aria-labelledby="move-title"]');
    assert(await moving.evaluate(el=>el.matches(':modal')));
@@ -33,6 +36,13 @@ const url=process.env.UX_TEST_URL??'http://127.0.0.1:4173/';
    assert.equal(await page.locator('.table-scroll tbody tr').count(),29);
    await page.getByRole('button',{name:/Visa senaste sex programveckorna/}).click();
    assert.equal(await page.locator('.table-scroll tbody tr').count(),6);
+   if(width===390||width===1440){
+    await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+    const blockers=result.violations.filter(v=>v.impact==='critical'||v.impact==='serious');
+    assert.deepEqual(blockers.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),[],'Inga kritiska/allvarliga axe WCAG-fel');
+    console.log(`PASS: axe WCAG screening ${width}px`);
+   }
    const dimensions=await page.evaluate(()=>({
     sw:document.documentElement.scrollWidth,
     iw:innerWidth,
