@@ -14,5 +14,9 @@ export function DeviceStatus(){
   }
   return ()=>{alive=false;window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);navigator.serviceWorker?.removeEventListener('controllerchange',changed)};
  },[]);
- return <div className="device-status" role="status"><span>{offlineReady?(online?'✓ Redo att användas offline':'✓ Offline · loggning fungerar'):(online?'Förbereder offline…':'Offline · öppna appen online för att förbereda offline')}</span>{updated&&<button onClick={()=>window.location.reload()}>Ny version klar · uppdatera</button>}</div>;
+ const quiet=online&&offlineReady&&!updated;
+ const status=offlineReady?(online?'Redo för offlineanvändning':'Offline · loggningen fungerar'):(online?'Förbereder offlineanvändning…':'Offline · öppna appen online för att förbereda offline');
+ return <div className={'device-status'+(quiet?' status-quiet':' status-attention')} role="status" aria-live="polite">
+  <span>{status}</span>{updated&&<button onClick={()=>window.location.reload()}>Ny version klar · uppdatera</button>}
+ </div>;
 }
