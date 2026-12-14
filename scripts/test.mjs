@@ -18,6 +18,7 @@ async function moduleFrom(name){
 try {
  const {suggestSessions,possibleDuplicates,backupSnapshot,backupStatus}=await moduleFrom('trainingAssist');
  const {scheduledSessions,validateSchedule,validateFridayDistances}=await moduleFrom('schedule');
+ const {nextTrainingSession,programWeekStatus,displayedWeekRange}=await moduleFrom('uxPhase1');
  const {validateActivities,unimported}=await moduleFrom('garmin');
  const {validateImport}=await moduleFrom('importLog');
  const {summarizeWeek,entriesBetween,performedDate}=await moduleFrom('summary');
@@ -64,6 +65,22 @@ try {
  assert.equal(movedLong.date,'2026-12-20');assert.equal(movedLong.plannedDistanceKm,winterLong.plannedDistanceKm);
  assert.deepEqual(movedLong.segments,winterLong.segments);
  assert.equal(scheduledSessions(sessions,{'w07-d6':'2026-12-20'}).filter(x=>x.id==='w07-d6').length,1);
+ const fullPlan=[...program.weeks,...future.weeks].flatMap(w=>w.sessions);
+ const plannedOnly=fullPlan.filter(s=>!s.archived);
+ const movedPlan=scheduledSessions(plannedOnly,{'w07-d6':'2026-12-20'});
+ assert.equal(nextTrainingSession(movedPlan,'2026-12-19')?.id,'w07-d6','Flyttat långpass hittas på ny dag, vila hoppas över');
+ assert.equal(nextTrainingSession(plannedOnly,'2027-05-23'),undefined,'Inget nästa pass efter programmet');
+ assert.equal(nextTrainingSession([{date:'2026-12-20',type:'rest',id:'r'},{date:'2026-12-22',type:'stronglifts',id:'s'}],'2026-12-19')?.id,'s','Nästa styrketräning räknas');
+ assert.equal(nextTrainingSession([{date:'2026-12-20',type:'running',archived:true,id:'old'},{date:'2026-12-21',type:'running',id:'new'}],'2026-12-19')?.id,'new','Arkiverat pass döljs');
+ assert.equal(programWeekStatus('2026-12-14','2026-12-20','2026-12-13'),'upcoming');
+ assert.equal(programWeekStatus('2026-12-14','2026-12-20','2026-12-14'),'current');
+ assert.equal(programWeekStatus('2026-12-14','2026-12-20','2026-12-20'),'current');
+ assert.equal(programWeekStatus('2026-12-14','2026-12-20','2026-12-21'),'finished');
+ assert.equal(displayedWeekRange(1,29),'V1–V6 av 29');
+ assert.equal(displayedWeekRange(7,29),'V7–V12 av 29');
+ assert.equal(displayedWeekRange(25,29),'V25–V29 av 29');
+ console.log('PASS: UX fas 1 nästa pass, flyttad träning, framtida veckor och horisontell veckoindikator.');
+
  assert.equal(performedDate({...run,sessionId:'w07-d6',performedDate:'2026-12-19'},sessions),'2026-12-19');
  assert.equal(summarizeWeek([{...spin,sessionId:'w07-d3',performedDate:'2026-12-18'}]).runningKm,0);
 
