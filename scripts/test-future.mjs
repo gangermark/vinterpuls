@@ -17,7 +17,7 @@ for(const w of weeks){
  const from=w.startDate??w.sessions[0].date;
  const to=w.endDate??w.sessions[w.sessions.length-1].date;
  assert(w.sessions.every(s=>s.date>=from&&s.date<=to));
- assert.equal(w.plannedRunningKm,w.sessions.filter(s=>s.type==='running').reduce((n,s)=>n+s.plannedDistanceKm,0));
+ assert.equal(w.plannedRunningKm,w.sessions.filter(s=>s.type==='running'&&!s.archived).reduce((n,s)=>n+s.plannedDistanceKm,0));
 }
 for(const w of future.weeks){
  assert(w.sessions.filter(s=>s.type==='running').every(s=>s.spinningAlternative?.countsAsRunningKm===false));

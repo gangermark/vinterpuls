@@ -43,3 +43,10 @@
 .segment-item span{padding:4px 8px;border-radius:6px;background:#344c3a;color:#ecf3e7;font-size:13px}
 .segment-item small{display:block;color:var(--muted);margin-top:7px;line-height:1.5}
 @media(max-width:760px){.race-goals{padding:17px}.race-goal-header strong{font-size:17px}.race-countdown strong{font-size:25px}}
+
+
+/* Valbar återhämtningsdistans utan förändring av appens övergripande tema. */
+.friday-distance-inline,.friday-distance-control{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.friday-distance-inline select,.friday-distance-control select{min-width:76px;color:inherit;background:#203528;border:1px solid var(--border);border-radius:8px;padding:7px;cursor:pointer}
+.friday-distance-control{margin:12px 0 16px;font-size:15px;justify-content:space-between}
+@media(max-width:760px){.friday-distance-inline{flex-wrap:wrap;font-size:12px}.friday-distance-inline select{min-width:66px}}
