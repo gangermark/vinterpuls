@@ -90,7 +90,7 @@ try {
  assert.equal(sessionCategory(item('w07-d6')),'long');
  assert.equal(sessionCategory(item('w07-d5')),'strength');
  assert.equal(sessionCategory(item('w07-d7')),'rest');
- assert.equal(sessionCategory(item('w07-d1'),'spinning'),'Registrerad spinning har egen kategori');
+ assert.equal(sessionCategory(item('w07-d1'),'spinning'),'spinning','Registrerad spinning har egen kategori');
  assert.equal(sessionCategoryLabels.strength,'Styrka');
  assert.equal(sessionCategoryLabels.rest,'Vila');
  assert.equal(sessionCategoryLabels.spinning,'Spinning');
