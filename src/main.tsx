@@ -12,6 +12,7 @@ import {DeviceStatus} from './DeviceStatus';
 import {GarminPanel} from './GarminPanel';
 import {scheduledSessions,validateSchedule,validDate,validateFridayDistances} from './schedule';
 import {nextTrainingSession,programWeekStatus,displayedWeekRange} from './uxPhase1';
+import {parseRoute,routeFor,recentWeekIndices,phaseProgress,type View} from './uxPhase4';
 import {validateImport} from './importLog';
 import{TcxImport}from'./TcxImport';
 import {possibleDuplicates,backupSnapshot,backupStatus} from './trainingAssist';
@@ -28,17 +29,45 @@ function App(){const[pendingEntry,setPendingEntry]=useState<Entry|null>(null);co
 const passDialogRef=useRef<HTMLDialogElement>(null);
 const passTrigger=useRef<HTMLElement|null>(null);
 const backupRef=useRef<HTMLDetailsElement>(null);
-const [showBackup,setShowBackup]=useState(false);const today=localDate();const current=allWeeks.findIndex(w=>today>=weekStart(w)&&today<=weekEnd(w));const[week,setWeek]=useState(Math.max(0,current));const[view,setView]=useState('today');const[entries,setEntries]=useState<Entry[]>([]);const[ready,setReady]=useState(false);const[selected,setSelected]=useState<Session|null>(null);const[activity,setActivity]=useState<'running'|'spinning'>('running');const[error,setError]=useState('');const[notice,setNotice]=useState('');const[install,setInstall]=useState<any>(null);const[backup,setBackup]=useState(()=>{try{return localStorage.getItem('vinterpuls-last-backup')||''}catch{return ''}});const[performed,setPerformed]=useState(today);const[schedule,setSchedule]=useState<Record<string,string>>({});const[plannedDistances,setPlannedDistances]=useState<Record<string,number>>({});const[moving,setMoving]=useState<Session|null>(null);const[moveDate,setMoveDate]=useState(today);
+const [showBackup,setShowBackup]=useState(false);const today=localDate();const current=allWeeks.findIndex(w=>today>=weekStart(w)&&today<=weekEnd(w));
+const initialRoute=parseRoute(window.location.hash,allWeeks.length);
+const[week,setWeekState]=useState(initialRoute?.weekIndex??Math.max(0,current));
+const[view,setViewState]=useState<View>(initialRoute?.view??'today');
+const[showAllWeeks,setShowAllWeeks]=useState(false);
+const[formError,setFormError]=useState('');
+const[moveError,setMoveError]=useState('');
+const moveDialogRef=useRef<HTMLDialogElement>(null);
+const duplicateDialogRef=useRef<HTMLDialogElement>(null);
+const moveTriggerRef=useRef<HTMLElement|null>(null);
+function navigate(target:View,targetWeek=week){
+ const safe=Math.min(allWeeks.length-1,Math.max(0,targetWeek));
+ const route=routeFor(target,safe);
+ if(window.location.hash!==route)window.history.pushState(null,'',route);
+ setViewState(target);setWeekState(safe);
+}
+function setView(target:View){navigate(target)}
+function setWeek(index:number){navigate(view,index)}
+useEffect(()=>{
+ const onBack=()=>{const route=parseRoute(window.location.hash,allWeeks.length);if(!route)return;
+ setViewState(route.view);if(route.weekIndex!==undefined)setWeekState(route.weekIndex);
+ setSelected(null);setMoving(null);setPendingEntry(null);
+ };
+ if(!parseRoute(window.location.hash,allWeeks.length)){
+  window.history.replaceState(null,'',routeFor('today',Math.max(0,current)));
+ }
+ window.addEventListener('popstate',onBack);window.addEventListener('hashchange',onBack);
+ return()=>{window.removeEventListener('popstate',onBack);window.removeEventListener('hashchange',onBack)};
+},[]);const[entries,setEntries]=useState<Entry[]>([]);const[ready,setReady]=useState(false);const[selected,setSelected]=useState<Session|null>(null);const[activity,setActivity]=useState<'running'|'spinning'>('running');const[error,setError]=useState('');const[notice,setNotice]=useState('');const[install,setInstall]=useState<any>(null);const[backup,setBackup]=useState(()=>{try{return localStorage.getItem('vinterpuls-last-backup')||''}catch{return ''}});const[performed,setPerformed]=useState(today);const[schedule,setSchedule]=useState<Record<string,string>>({});const[plannedDistances,setPlannedDistances]=useState<Record<string,number>>({});const[moving,setMoving]=useState<Session|null>(null);const[moveDate,setMoveDate]=useState(today);
 const chartRef=useRef<HTMLDivElement>(null);const[chartFirstWeek,setChartFirstWeek]=useState(1);
 useEffect(()=>{Promise.all([readEntries(),readSchedule(),readPlannedDistances()]).then(([e,p,distances])=>{setEntries(e);setSchedule(p);setPlannedDistances(distances);setReady(true)}).catch(e=>setError(e instanceof Error?e.message:'Lokal lagring kunde inte öppnas. Försök ladda om sidan.'));const h=(e:Event)=>{e.preventDefault();setInstall(e)};window.addEventListener('beforeinstallprompt',h);return()=>window.removeEventListener('beforeinstallprompt',h)},[]);
-const logs=entries.filter(e=>e.programId===programId);const endurance=logs.filter(e=>e.activityType!=='runningStrength');const km=endurance.reduce((a,e)=>a+(e.activityType==='running'?(e.distanceKm||0):0),0);const minutes=endurance.reduce((a,e)=>a+(e.durationMinutes||0),0);const w=allWeeks[week];const weekLogs=entriesBetween(logs,all,weekStart(w),weekEnd(w));const planned=scheduledSessions(all,schedule).filter(s=>!('archived' in s&&s.archived)&&(s.type!=='stronglifts'||s.title.startsWith('KB ')||s.title==='Styrka')&&(s.type!=='runningStrength'||s.title==='Benstyrka'||Number(s.id.slice(1,3))>=5)).map(s=>({...s,plannedDistanceKm:plannedDistances[s.id]??s.plannedDistanceKm}));const weekSessions=planned.filter(s=>s.date>=weekStart(w)&&s.date<=weekEnd(w));const weekBalance=plannedWeekBalance(weekSessions);const outside=planned.filter(s=>s.date<program.startDate||s.date>future.endDate);const plannedRuns=weekSessions.filter(s=>s.loggingMode==='full');const getLog=(s:Session)=>logs.find(e=>e.sessionId===s.id);
+const logs=entries.filter(e=>e.programId===programId);const endurance=logs.filter(e=>e.activityType!=='runningStrength');const km=endurance.reduce((a,e)=>a+(e.activityType==='running'?(e.distanceKm||0):0),0);const minutes=endurance.reduce((a,e)=>a+(e.durationMinutes||0),0);const w=allWeeks[week];const weekLogs=entriesBetween(logs,all,weekStart(w),weekEnd(w));const planned=scheduledSessions(all,schedule).filter(s=>!('archived' in s&&s.archived)&&(s.type!=='stronglifts'||s.title.startsWith('KB ')||s.title==='Styrka')&&(s.type!=='runningStrength'||s.title==='Benstyrka'||Number(s.id.slice(1,3))>=5)).map(s=>({...s,plannedDistanceKm:plannedDistances[s.id]??s.plannedDistanceKm}));const weekSessions=planned.filter(s=>s.date>=weekStart(w)&&s.date<=weekEnd(w));const phase=phaseProgress(week,allWeeks.length);const weekBalance=plannedWeekBalance(weekSessions);const outside=planned.filter(s=>s.date<program.startDate||s.date>future.endDate);const plannedRuns=weekSessions.filter(s=>s.loggingMode==='full');const getLog=(s:Session)=>logs.find(e=>e.sessionId===s.id);
 async function changeFridayDistance(s:Session,km:number){if(![4,5,6].includes(km)||!/^(w(?:0[7-9]|1[0-2])-d3)$/.test(s.id))return;try{await writePlannedDistances({[s.id]:km},{[s.id]:all.find(x=>x.id===s.id)!.date});setPlannedDistances(old=>({...old,[s.id]:km}));setSelected(old=>old?.id===s.id?{...old,plannedDistanceKm:km}:old);setNotice('Fredagens planerade distans är uppdaterad.')}catch{setError('Kunde inte spara planerad distans.')}}
 async function save(e:Entry,confirmed=false){if(!confirmed&&e.activityType!=='runningStrength'&&possibleDuplicates({date:e.performedDate??today,...e},logs,all,e.sessionId).length){setPendingEntry(e);return}try{await writeEntries([e]);setEntries(old=>[...old.filter(x=>!(x.programId===programId&&x.sessionId===e.sessionId)),e]);setSelected(null);setPendingEntry(null);setNotice('Passet är sparat på den här enheten.')}catch{setError('Passet kunde inte sparas. Försök igen.')}}
 async function importGarmin(entry:Entry){if(entries.some(e=>e.programId===programId&&(e.sessionId===entry.sessionId||e.garminActivityId===entry.garminActivityId)))throw Error();await writeEntries([entry]);setEntries(old=>[...old,entry])}
 async function remove(s:Session){try{await writeEntries([],s.id);setEntries(old=>old.filter(e=>!(e.programId===programId&&e.sessionId===s.id)));setSelected(null)}catch{setError('Ändringen kunde inte sparas.')}}
-function move(s:Session){setMoving(s);setMoveDate(schedule[s.id]??s.date)}
-async function saveMove(date:string){if(!moving||!validDate(date))return;try{await writeSchedule({[moving.id]:date});setSchedule(old=>({...old,[moving.id]:date}));setMoving(null);setNotice('Passets planerade datum är ändrat. Registrerad träning behåller sitt träningsdatum.')}catch{setError('Datumet kunde inte sparas. Försök igen.')}}
-function open(s:Session){s={...s,date:schedule[s.id]??s.date};if(s.loggingMode==='none'||s.type==='runningStrength')return;setActivity(getLog(s)?.activityType==='spinning'?'spinning':'running');setPerformed(getLog(s)?.performedDate??(getLog(s)?all.find(x=>x.id===s.id)!.date:today));passTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(s)}
+function move(s:Session){moveTriggerRef.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setMoveError('');setMoving(s);setMoveDate(schedule[s.id]??s.date)}
+async function saveMove(date:string){if(!moving||!validDate(date)){setMoveError('Välj ett giltigt kalenderdatum.');return}try{await writeSchedule({[moving.id]:date});setSchedule(old=>({...old,[moving.id]:date}));setMoving(null);setNotice('Passets planerade datum är ändrat. Registrerad träning behåller sitt träningsdatum.')}catch{setMoveError('Datumet kunde inte sparas. Kontrollera lagringen och försök igen.')}}
+function open(s:Session){s={...s,date:schedule[s.id]??s.date};if(s.loggingMode==='none'||s.type==='runningStrength')return;setFormError('');setActivity(getLog(s)?.activityType==='spinning'?'spinning':'running');setPerformed(getLog(s)?.performedDate??(getLog(s)?all.find(x=>x.id===s.id)!.date:today));passTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(s)}
 const isPassOpen=selected!==null;
 useEffect(()=>{
  if(isPassOpen)passDialogRef.current?.focus();
@@ -47,7 +76,7 @@ useEffect(()=>{
 useEffect(()=>{
  if(!pendingEntry&&isPassOpen&&document.activeElement===document.body)passDialogRef.current?.focus();
 },[pendingEntry,isPassOpen]);
-useEffect(()=>{window.scrollTo(0,0)},[view]);
+useEffect(()=>{window.scrollTo(0,0)},[view,week]);
 useEffect(()=>{
  if(view==='log'&&showBackup){
   const section=backupRef.current;
@@ -72,6 +101,8 @@ const maxWeeklyKm=Math.max(35,...weeklyDistance.map(p=>p.km));
 function updateChartPosition(){const scroller=chartRef.current;const first=scroller?.querySelector<HTMLElement>('.barcol');if(!scroller||!first)return;const gap=parseFloat(getComputedStyle(scroller).gap)||0;const step=first.getBoundingClientRect().width+gap;if(step>0)setChartFirstWeek(Math.max(1,Math.min(allWeeks.length,Math.round(scroller.scrollLeft/step)+1)))}
 function jumpToCurrentWeek(){const scroller=chartRef.current;if(!scroller||current<0)return;const target=scroller.querySelector<HTMLElement>('[data-week="'+(current+1)+'"]');if(!target)return;const left=target.getBoundingClientRect().left-scroller.getBoundingClientRect().left+scroller.scrollLeft-(scroller.clientWidth-target.clientWidth)/2;scroller.scrollTo({left:Math.max(0,left),behavior:'smooth'});}
 const visibleLogs=[...endurance].sort((a,b)=>performedDate(b,all).localeCompare(performedDate(a,all)));
+const latestWeekIndices=recentWeekIndices(allWeeks.length,current<0?(today<program.startDate?0:allWeeks.length-1):current);
+const displayedWeekIndices=showAllWeeks?allWeeks.map((_,i)=>i):latestWeekIndices;
 const plannedRunningKm=plannedRuns.reduce((sum,session)=>sum+(session.plannedDistanceKm??0),0);
 const daysUntilRace=Math.max(0,Math.ceil((Date.parse(future.raceDate+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000));
 function logRow(e:Entry){
@@ -115,7 +146,7 @@ return <div className="app"><aside><a className="brand" href="#" onClick={e=>{e.
  {nextSession?<section className="next-session" aria-label="Nästa träningspass">
   <span className="smallcaps">NÄSTA TRÄNINGSPASS</span>
   <div className="next-session-main"><div><span className="next-category">{sessionCategoryLabels[sessionCategory(nextSession)]} · Planerat</span><strong>{nextSession.title}</strong><p>{new Date(nextSession.date+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})} · {nextSession.plannedDistanceKm?nextSession.plannedDistanceKm.toLocaleString('sv-SE')+' km planerad löpdistans':nextSession.type==='runningStrength'||nextSession.type==='stronglifts'?'Styrka':'Planerat pass'}</p></div>
-  <button onClick={()=>{const index=allWeeks.findIndex(w=>nextSession.date>=weekStart(w)&&nextSession.date<=weekEnd(w));if(index>=0)setWeek(index);setView('plan')}} aria-label={'Visa '+nextSession.title+' i veckoplanen'}>Visa i veckoplanen <ArrowRight size={17}/></button></div>
+  <button onClick={()=>{const index=allWeeks.findIndex(w=>nextSession.date>=weekStart(w)&&nextSession.date<=weekEnd(w));navigate('plan',index>=0?index:week)}} aria-label={'Visa '+nextSession.title+' i veckoplanen'}>Visa i veckoplanen <ArrowRight size={17}/></button></div>
  </section>:<p className="next-session-end">Inga fler träningspass schemalagda i programmet.</p>}
  </section>}
 {view==='stats'&&<><div className="stat-grid">{[[km.toLocaleString('sv-SE')+' km','Genomförd löpdistans'],[Math.round(minutes)+' min','Registrerad träningstid (löpning och spinning)'],[endurance.length+' pass','Genomförda konditionspass']].map(([v,l])=><div className="stat" key={l}><span>{l}</span><strong>{v}</strong></div>)}</div><p className="stat-scope">Statistiken visar registrerad löpning och spinning. Planerad styrka och vila följs i veckoplanen, inte som genomförd konditionsträning.</p><section className="chart"><h2>Löpning per programvecka <span>Genomförd löpdistans · km</span></h2>
