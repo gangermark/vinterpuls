@@ -136,3 +136,7 @@
  .log-values{max-width:36%}
  .switch button{min-width:0;flex-wrap:wrap}
 }
+@media(max-width:760px){
+ .heading-plan .eyebrow,.heading-log .eyebrow{display:none}
+ .weekcontrols select{max-width:145px}
+}

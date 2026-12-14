@@ -157,8 +157,9 @@ return <div className="app"><aside><a className="brand" href="#" onClick={e=>{e.
  onKeyDown={e=>{
   if(e.key==='Escape')setSelected(null);
   if(e.key!=='Tab')return;
+  const closedSections=[...e.currentTarget.querySelectorAll('details:not([open])')];
   const focusable=[...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea, select:not(:disabled), summary')]
-   .filter(el=>el.getClientRects().length>0);
+   .filter(el=>el.getClientRects().length>0&&closedSections.every(section=>!section.contains(el)||section.firstElementChild?.contains(el)));
   const first=focusable[0],last=focusable.at(-1);
   if(e.shiftKey&&(document.activeElement===first||document.activeElement===e.currentTarget)){
    e.preventDefault();last?.focus();
