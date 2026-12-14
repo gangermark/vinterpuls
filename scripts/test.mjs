@@ -20,6 +20,7 @@ try {
  const {scheduledSessions,validateSchedule,validateFridayDistances}=await moduleFrom('schedule');
  const {nextTrainingSession,programWeekStatus,displayedWeekRange}=await moduleFrom('uxPhase1');
  const {sessionCategory,sessionCategoryLabels,plannedWeekBalance}=await moduleFrom('designSystem');
+ const {parseRoute,routeFor,recentWeekIndices,phaseProgress}=await moduleFrom('uxPhase4');
  const {validateActivities,unimported}=await moduleFrom('garmin');
  const {validateImport}=await moduleFrom('importLog');
  const {summarizeWeek,entriesBetween,performedDate}=await moduleFrom('summary');
@@ -107,6 +108,33 @@ try {
  assert(page.includes('data-session-category={sessionCategory(s,log?.activityType)}'));
  assert(!page.includes('Genomförd styrka ·'),'Styrketräning får inte presenteras som faktiskt registrerad');
  console.log('PASS: UX fas 3 – samordnade kategorier/etiketter, planerad styrka/vila och fullständiga design-tokens.');
+
+ assert.deepEqual(parseRoute('#plan/8',29),{view:'plan',weekIndex:7});
+ assert.deepEqual(parseRoute('#today',29),{view:'today'});
+ assert.deepEqual(parseRoute('#stats',29),{view:'stats'});
+ assert.equal(parseRoute('#plan/30',29),null);
+ assert.equal(parseRoute('#plan/0',29),null);
+ assert.equal(parseRoute('#unknown',29),null);
+ assert.equal(parseRoute('#stats/4',29),null);
+ assert.equal(routeFor('plan',7),'#plan/8');
+ assert.equal(routeFor('log',7),'#log');
+ assert.deepEqual(recentWeekIndices(29,6),[1,2,3,4,5,6]);
+ assert.deepEqual(recentWeekIndices(29,0),[0]);
+ assert.deepEqual(recentWeekIndices(29,28),[23,24,25,26,27,28]);
+ assert.deepEqual(recentWeekIndices(0,0),[]);
+ assert.deepEqual(phaseProgress(0),{name:'Vinterbas',phaseIndex:1,phaseWeek:1,phaseTotal:12,programWeek:1,total:29});
+ assert.deepEqual(phaseProgress(12),{name:'Övergång',phaseIndex:2,phaseWeek:1,phaseTotal:5,programWeek:13,total:29});
+ assert.deepEqual(phaseProgress(17),{name:'Halvmaraton',phaseIndex:3,phaseWeek:1,phaseTotal:12,programWeek:18,total:29});
+ assert.deepEqual(phaseProgress(28),{name:'Halvmaraton',phaseIndex:3,phaseWeek:12,phaseTotal:12,programWeek:29,total:29});
+ const phase4Source=readFileSync('src/main.tsx','utf8');
+ for(const key of ['showAllWeeks','displayedWeekIndices','Visa alla ','phase-progress','phase-current','onCancel=','moveDialogRef','duplicateDialogRef','inline-error','window.history.pushState','window.addEventListener(\'popstate\''])
+  assert(phase4Source.includes(key),'Fas 4 saknar '+key);
+ assert(phase4Source.includes('setFormError(')&&phase4Source.includes('setMoveError('));
+ const phase4Css=readFileSync('src/style.css','utf8');
+ for(const rule of ['dialog:modal','dialog::backdrop','@media(max-width:360px)','phase-progress','table-scroll:focus-visible'])
+  assert(phase4Css.includes(rule),'Fas 4 saknar CSS '+rule);
+ console.log('PASS: UX fas 4 – djuplänkar, webbläsarens bakåtknapp, 6-veckorsfönster, programfaser och modal-validering.');
+
 
 
  assert.equal(performedDate({...run,sessionId:'w07-d6',performedDate:'2026-12-19'},sessions),'2026-12-19');
