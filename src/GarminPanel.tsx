@@ -6,7 +6,7 @@ import program from './program.json';
 import future from './futureProgram.json';
 import {scheduledSessions,type Schedule} from './schedule';
 import {validateActivities,unimported,type GarminActivity} from './garmin';
-const sessions=[...program.weeks,...future.weeks].flatMap(w=>w.sessions).filter(s=>s.loggingMode==='full');
+const sessions=[...program.weeks,...future.weeks].flatMap(w=>w.sessions).filter(s=>s.loggingMode==='full'&&!('archived' in s&&s.archived));
 type Connection={url:string;code:string;automatic:boolean};
 const storageKey='vinterpuls-garmin-connection';
 function readConnection():Connection|null{try{const c=JSON.parse(localStorage.getItem(storageKey)||'null');return c&&typeof c.url==='string'&&typeof c.code==='string'?c:null}catch{return null}}
