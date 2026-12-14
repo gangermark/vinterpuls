@@ -196,3 +196,348 @@ Principer med tydlig praktisk nytta här: Recognition > recall, Cognitive Load, 
 
 **Riskavgränsning:** UX-13 och UX-19 har en hög *möjlig* konsekvens, men är ännu inte verifierade fel; ska först testas. Inga severity 4-problem kan ärligt fastställas utifrån tillgänglig evidens.
 
+
+## E. Visuella förbättringsförslag – separata konceptuella wireframes
+
+Detta är **textbaserade konceptskisser för granskning**, inte skärmdumpar av produktionsappen och inte kod som har implementerats. Skisserna utgår från en stående telefon omkring 390 px bred. Målet är att illustrera informationsprioritering, inte slutlig pixelposition, färgsättning eller exakt kopia av Garmin, Strava, Apple Fitness, Nike Run Club, Runna, TrainingPeaks eller Gentler Streak.
+
+### E1. Startvy: första intrycket
+
+**Nuvarande:** Appen öppnar Idag, visar status, header och eventuella passkort. Saknas pass visas tomvy med knapp till Veckoplan. Nästa pass visas inte direkt.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ Vinterpuls                   Offline✓│
+│ Måndag 14 december                  │
+│                                     │
+│ IDAG                                │
+│ Benstyrka                           │
+│ Planerat · Följ i Garmin            │
+│                                     │
+│ NÄSTA PASS                          │
+│ Onsdag · 3 × 10 min tröskel         │
+│ [Visa passdetaljer]                 │
+│                                     │
+│ DEN HÄR VECKAN                     │
+│ Planerat: 29 km    Registrerat: 0 km│
+│ Löpning 3 · Styrka 3 · Vila 1       │
+│                                     │
+│ [Idag] [Veckoplan] [Logg] [Statistik]│
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Visa en tydlig huvudaktivitet, därefter nästa aktivitet och en kompakt veckosummering. Styrka presenteras **planerat**, aldrig som verifierat genomförd. Källor: src/main.tsx (today-view, planned, weekSessions, SessionCard), src/style.css.
+
+**Test:** Utan instruktion ska en testperson kunna identifiera dagens och nästa pass på mindre än tre sekunder (hypotes). 0 extra tryck för att läsa nästa aktivitet.
+
+### E2. Dagens träningspass: handlingsorienterat när löpning är planerad
+
+**Nuvarande:** SessionCard innehåller dag, ikon, titel, förhandsrad, ”Flytta datum”, distans och en Öppna/Registrera-knapp. För fredagslöpning kan även distansväljaren visas i kortet.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ IDAG · ONSDAG                       │
+│                                     │
+│ Kvalitet – 3 × 10 min tröskel      │
+│ Ca 10 km  ·  RPE 6–7               │
+│ 15 min uppvärmning                  │
+│ 3 × 10 min, joggvila 2 min          │
+│ 10 min nedjogg                      │
+│                                     │
+│ [Visa hela passet]                  │
+│                                     │
+│ [Registrera genomfört pass]         │
+│                                     │
+│ Mer · Flytta planerat datum         │
+│                                     │
+│ NÄSTA: Fredag · Återhämtning 4 km  │
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Öppna detaljer är fortfarande ett tryck, men enbart nödvändig information står på startkortet. ”Flytta” förblir tillgängligt men har lägre visuell vikt. Ett avklarat löppass får saklig bekräftelse, inte poängbaserade belöningar.
+
+**Test:** Användare ska utan extern hjälp skilja Öppna, Registrera och Flytta. När Garmin har fullständiga granskade data bör antalet bekräftelsetryck minimeras utan att dubblettskydd försvinner.
+
+### E3. Veckoöversikt: fokus på denna vecka före tävlingsnedräkning
+
+**Nuvarande:** stort målkort + veckometrics + veckonavigering + lista med pass, ofta en lång sida på mobil.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ VECKOPLAN                           │
+│ Vinterbas · programvecka 7 av 29   │
+│ 14–20 december             [Idag]   │
+│  ◀ [Välj vecka] ▶                  │
+│                                     │
+│ PLAN                UTFALL          │
+│ 29 km               0 km           │
+│                                     │
+│ Mån  Benstyrka       Garmin         │
+│ Tis  Styrka          Garmin         │
+│ Ons  Tröskel 10 km  [Öppna]         │
+│ Tor  Styrka          Garmin         │
+│ Fre  Lugnt [4|5|6] km              │
+│ Lör  Långpass 15 km [Flytta]        │
+│ Sön  Vila – planerad återhämtning  │
+│                                     │
+│ ▸ Mot Göteborgsvarvet · 159 dagar  │
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Tidig veckokontroll och passlista, mindre målkort nedanför; fas och programveckonummer tydligt. Befintlig flyttfunktion används oförändrad. Styrka räknas inte som löpdistans. Söndag visas som planerad återhämtning, inte ”0 av 1 pass”.
+
+**Test:** Planerad löpvolym och första aktivitet syns vid 390×844 utan extra vertikal scroll. Flyttat långpass syns en gång på rätt dag och bevarar metadata.
+
+### E4. Träningsdetaljer: översikt först, segment på begäran
+
+**Nuvarande:** En lång dialog samlar passinstruktioner, ev. HillDetails/SegmentDetails, datum, aktivitetstyp och formulär. Vissa detaljer är redan dolda i details-element.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ [×]  PASSDETALJER                   │
+│ Ons · Tröskelintervaller            │
+│                                     │
+│ 3 × 10 min · RPE 6–7               │
+│ Måltempo 5:20–5:30 min/km           │
+│ Referens: LT 5:14 / 173 bpm         │
+│                                     │
+│ UPPVÄRMNING  15 min                 │
+│ HUVUDDEL     3 × 10 min             │
+│ JOGGVILA      2 min mellan          │
+│ NEDJOGG      10 min                 │
+│                                     │
+│ ▸ Full instruktion och segment      │
+│ ▸ Spinning som alternativ           │
+│                                     │
+│ [Registrera genomfört pass]         │
+│                                     │
+│ Träningsdatum och extra uppgifter   │
+│ syns först när registrering öppnas. │
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Föreslagen separation av läsning från datainmatning **utan** att ändra innehåll, tempo eller val. Spinning ska fortsätta ersätta passet, inte lägga till ett extra. Dubblettvarningar behålls.
+
+**Test:** Grundupplägget kan läsas utan scroll inom dialogen vid 390×844. Exakt innehåll bakom expanderbara delar är nåbart via tangentbord/VoiceOver.
+
+### E5. Statistik: aktuell vecka och tydlig kronologisk historik
+
+**Nuvarande:** Totalmätkort, 29 stolpar i ett horisontellt svepdiagram och veckotabell för löpning/spinning. Staplarna använder kompakt format som ”13,1k”; 0 betyder både framtid och avsaknad av registrering. Tidigare användarskärmbilder visar att tätt placerade siffror kan vara en utmaning på stående mobil.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ STATISTIK                           │
+│ DEN HÄR VECKAN                      │
+│ Löpning  0,0 km    Träningstid 0 min│
+│                                     │
+│ LÖPNING PER PROGRAMVECKA            │
+│ V1    V2    V3    V4    V5    V6   │
+│ █     ███   ████  ██    ·     ·     │
+│                       planerad/ej  │
+│                       påbörjad     │
+│ ← Svep för fler veckor →            │
+│ Visar V1–V6 av 29                  │
+│ [Hoppa till aktuell vecka]          │
+│                                     │
+│ TRÄNINGSTID                         │
+│ Löpning  | Spinning | Totalt        │
+│ Aktuell vecka + senaste 6 veckorna  │
+│ [Visa alla 29 veckor]               │
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Behåll 6 staplar, kronologisk V1→V29 och en decimal, men skilj framtida dagar från faktiskt 0 km med text/markör, erbjud hopp till aktuell vecka. Gör större rapport till sekundärt val. Undvik att kalla löpning+spinning ”all träningstid” när styrka inte loggas i samma funktion.
+
+**Test:** En användare ska tolka framtida ej påbörjad vecka korrekt och hitta föregående samt aktuell vecka utan instruktion. Scroll finns enbart inne i avsett diagram.
+
+### E6. Historik: logg före hjälp och backup
+
+**Nuvarande:** Träningslogg inleds med stort säkerhetskopieringskort, sedan export/import, loggradlista och flytthjälp; Garmin-panel syns även här.
+
+**Föreslaget koncept:**
+
+```text
+┌─────────────────────────────────────┐
+│ TRÄNINGSHISTORIK                    │
+│ 8 registrerade konditionspass       │
+│ [Löpning] [Spinning] [Alla]          │
+│                                     │
+│ 12 dec   Långpass       14,3 km     │
+│ 10 dec   Tröskelpass    9,7 km      │
+│  8 dec   Spinning       30 min      │
+│                                     │
+│ [Visa äldre pass]                   │
+│                                     │
+│ ▸ Garmin – hämta och matcha         │
+│ ▸ Export, import och säkerhetskopia │
+│ Backupstatus: sparad för 3 dagar s. │
+└─────────────────────────────────────┘
+```
+
+**Ändring:** Gör historiken hittbar direkt. Backup förblir tillgänglig och kan bli mer synlig *när* den behöver åtgärdas. Visa endast ”senast exporterad” om export faktiskt genomförts enligt kodens betydelse; appen kan inte veta om filen behållits.
+
+**Test:** De senaste tre löp-/spinningpassen syns före backupinstruktioner vid normal mobilhöjd. Säkerhetskopiering och återställning fungerar oförändrat.
+
+### E7. Navigation: behåll fyra flikar, förfina begripligheten
+
+**Nuvarande:** Fast bottennavigering på mobil med Idag, Veckoplan, Träningslogg, Statistik. Sidomeny desktop. Inget behov har visats som motiverar fem flikar eller helt ny navarkitektur.
+
+**Föreslaget koncept (första valet):**
+
+```text
+┌─────────────────────────────────────┐
+│                                     │
+│         SIDANS INNEHÅLL             │
+│                                     │
+├─────────────────────────────────────┤
+│ ♥         ▣          ⇄        ▥     │
+│ Idag     Veckoplan   Logg   Statistik│
+└─────────────────────────────────────┘
+```
+
+**Alternativ att användartesta, inte besluta i förväg:** etiketterna ”Program” och ”Historik” i stället för ”Veckoplan” och ”Träningslogg”, men **samma fyra positioner och ansvar**. De befintliga Lucide-ikonerna ska återanvändas snarare än att lägga till dekorativa symboler från skissen.
+
+**Test:** Användare hittar statistik och tidigare pass utan instruktion; active state identifieras med både text och visuell behandling. Bottennav förblir klickbart med en hand och respekterar iOS safe area.
+
+## F. Föreslaget designsystem
+
+**Avsikt:** konsolidera befintliga färger och former. Föreslagna tokens är *rekommendationer för senare implementering*, inte redan införda CSS-variabler.
+
+### F1. Färg och semantik
+
+| Token (förslag) | Värde/utgångspunkt | Funktion | Krav |
+|---|---|---|---|
+| color-bg | #091321 (befintligt) | Applikationsbakgrund | Behåll dark mode. |
+| color-surface | #111f31 (befintligt) | Kort och primära ytor | Kontrastkontroll i alla states. |
+| color-raised | #1a304a (befintligt i flera kort) | Dialog och sekundär yta | Ska skiljas från bakgrund även utan färgseende. |
+| color-text | #e7f0fa (befintligt) | Primär text | Minst 4,5:1 för vanlig text. |
+| color-text-secondary | #a8b9ce (befintligt) | Sekundär text | Kontroll mot varje faktisk bakgrund. |
+| color-primary | #99d3ff (befintligt) | Primär handling/aktiv flik | Använd konsekvent, inte som kategori ”klart”. |
+| color-border | #304b68 (befintligt) | Avgränsning | Kontrollera också 3:1 för relevanta UI-gränser. |
+| color-complete | #a7d989 (finns i målkomponent) | Registrerat klart/status där lämpligt | Kombinera alltid med ikon/text; återanvänd inte för planerad vila. |
+| color-warning | Förslag att definiera i tokensteg | Felrisk/uppmärksamhet | Testa kontrast; reservera för betydelse. |
+| color-error | Befintlig ljus feltext som utgångspunkt | Formfel/importfel | Fel måste förklaras med text och åtgärd. |
+| color-rest | Neutral sekundär text + ikon | Vila/återhämtning | Ingen skuld- eller misslyckandefärg. |
+
+**Semantiska träningskategorier:** kvalitet (ikon + tydlig etikett), lugn distans, långpass, styrka, återhämtning, vila och registrerat pass. Inför först etikett-/ikonmatris och därefter eventuella färgskillnader, så att färg inte är enda informationsbäraren.
+
+### F2. Typografi och hierarki
+
+| Nivå | Rekommendation | Tillämpning |
+|---|---|---|
+| Huvudrubrik | 28–32 px, 700, systemfont, radavstånd ca 1,15 | ”Ditt pass idag” / sida. |
+| Sektionsrubrik | 20–22 px, 650–700 | Denna vecka, Nästa pass, Historik. |
+| Korttitel | 17–19 px, 600–700 | Kvalitetspass, Långpass. |
+| Brödtext | 16–17 px, radavstånd 1,5 | Instruktion och hjälp. |
+| Metadata | 13–14 px, minst tydlig kontrast | Datum, period, passkategori. Undvik att lägga kritisk info endast här. |
+| Nyckeltal | 25–32 px med tabulära siffror | Km/min, med enhet och beskrivning nära. |
+| Diagrametikett | 13–14 px beroende på faktisk tillgänglig bredd | Sex stolpar; aria-label med full distans. |
+
+Använd systemfont när offline, undvik beroende av fjärrteckensnitt. Gör textskalning till ett testkrav; pixlarna ovan är startvärden, inte hårda maxgränser.
+
+### F3. Spacing, former och tryckytor
+
+- **Spacing-skala:** 4 / 8 / 12 / 16 / 24 / 32 px. Kort-inre marginal helst 16–20 px på mobil.
+- **Rundning:** 8 px kontroller, 12 px kort, 16 px större dialoger. Undvik att samma funktion har olika rundningar utan skäl.
+- **Ikoner:** cirka 20–24 px i navigering och åtgärder; 24–28 px i passkort. Ikon + text för aktivitetstyp.
+- **Tryckytor:** minst 44 × 44 px som designmål för centrala handlingar; primärknapp gärna 52–56 px hög. Minst tydlig separation mellan två intilliggande destruktiva eller primära handlingar.
+- **Säkra ytor:** env(safe-area-inset-bottom) i bottennav och dialog; testa 320 px bred layout och tangentbord öppet.
+- **Stolpdiagram:** sex synliga veckor i stående mobilformat, indikator för fler veckor, medelpunkt mot aktuell vecka vid aktivt användande; välj datumområde utan att ändra datamodell.
+
+### F4. Komponentkontrakt och tillstånd
+
+| Komponent | Primär information | Sekundära handlingar | Tillstånd / feedback |
+|---|---|---|---|
+| TodayCard | Dagens aktivitet, distans/RPE, status | Detaljer, flytta | Idag/planerad/genomförd/vila. |
+| NextSession | Närmsta schemalagda kommande pass | Öppna detaljer | Saknas endast om alla framtida sessioner är slut. |
+| WeekSwitcher | Fas, programvecka, datumspann | Föregående/nästa/hoppa till idag | Förhindrar förväxling med kalendervecka. |
+| SessionCard | Typ, datum, planerad dos, status | Flytta, valbar fredagsdistans, öppna | Ej registrerad/registrerad, spinning ersätter löpning. |
+| SessionDetails | Sammanfattning, tempo, RPE, segment | Visa fler instruktioner / registrera | Fokusåtergång och tydlig modal navigering. |
+| StatWeekBar | Veckonr, faktisk km, temporal status | Svep/hoppa | Ej påbörjad skiljs från faktiskt 0. |
+| GarminStatus | Ansluten/ej ansluten, senast hämtat | Hämta, anslut | Fel lokalt med begriplig lösning. |
+| BackupStatus | Senaste export, ej exporterade ändringar | Export/import | Ingen falsk garanti för kopians existens. |
+
+**Interaktionsprinciper:** snabb visuell respons, bekräftelse nära handling, fokusring synlig med tangentbord, inaktiva handlingar med begriplig anledning och destruktiva åtgärder separerade från primära.
+
+## G. Implementationsroadmap – föreslagen, inte påbörjad
+
+Ingen av dessa faser ska implementeras före uttryckligt godkännande av utvärderingen. Utveckla helst i separat gren och behåll produktionsdata intakta.
+
+| Fas | Fokus, ordning och beroenden | Acceptanskriterier | Bedömd risk |
+|---|---|---|---|
+| **1. Quick Wins** | UX-01, UX-10, UX-14, UX-17, delar av UX-04. Bygger på befintligt planned/allWeeks; ingen lagringsändring. | Nästa pass syns på Idag; programvecka/datum tydligt; sex staplar och sveptips; ingen ny oavsiktlig scroll. | Låg |
+| **2. Core UX** | UX-02, UX-05, UX-06, UX-07, UX-11. Beror på att Fas 1:s primära handlingshierarki är vald. | Veckans pass syns direkt; historik före backup; detaljer nås med högst 1 tryck; data/inmatning och datumsparande oförändrade. | Medel |
+| **3. Design System** | UX-09, UX-16; konsolidera tokens, komponentvarianter och visningsregler. Efter stabil hierarki från Fas 2. | Samma typografi, ikon/etikett, spacing och tillstånd på Idag/Veckoplan/Logg/Statistik; kontrast testad. | Medel |
+| **4. Experience Refinement** | UX-03, UX-08, UX-12/13/15/18/19/20. Iterera först efter användartestning. | Klart veckoläge, alla flöden tillgängliga med tangentbord, inga tillgänglighetsblockerare eller kritiska mobila layoutfel. | Medel |
+
+### Föreslagna godkännandesteg
+
+1. **Besluta prioritering:** godkänn eller ändra Fas 1-backlog, framför allt hur nästa pass och programvecka ska synas. Beslut om ny etikett ”Program”/”Historik” kräver ingen bred omstrukturering.
+2. **Skapa designprototyp:** separat gren/figurskiss, aldrig ändra produktionsapp i utvärderingsfasen.
+3. **Testa verkliga uppgifter:** minst 5 representativa mobilanvändare (indikativt kvalitativt stickprov, inte statistisk generalisering) med mål: hitta dagens pass, nästa pass, 4–6 km fredag, flytta långpass, redigera, förstå spinning och veckostatistik.
+4. **Säkra datakontrakt:** snapshot/export före test, syntetiska testpass och ID-stabilitet; samma IndexedDB-schema, programId, sessionId och historiska genomförandedatum så länge dessa ändringar är rent visuella.
+5. **Implementera en fas per PR:** Godkänd visuell granskning, automatiska regressionstester, manuell mobil- och skärmläsargranskning och därefter eventuell deployment.
+
+### Praktisk testplan och status
+
+| Test | Målsituation | Genomförts i denna granskning? | Vad behövs |
+|---|---|---|---|
+| Läs repo och program | Senaste main, vyer, lagring, PWA | **Ja** | GitHub-läsning; inga skrivningar i kod. |
+| Statiskt visuellt underlag | Tidigare skärmbilder av statistik/Garmin | **Ja, äldre versioner** | Måste uppdateras innan designbeslut. |
+| Kontraststickprov | Utvalda färgpar i CSS | **Ja, beräknat** | Komplettera alla dynamiska states. |
+| 320 × 568 | Smal telefon | **Nej** | Playwright-skärmbild + reflow + touchmål. |
+| 375 × 667 | Kompakt telefon | **Nej** | Samma, inklusive tangentbord. |
+| 390 × 844 | Typisk iPhone | **Nej** | Flödestid, bottennav, scroll, modal. |
+| 430 × 932 | Större telefon | **Nej** | Layout, dialogs, passkort. |
+| 768 × 1024 | Surfplatta | **Nej** | Sidebar-brytpunkt och täthet. |
+| 1440 × 900 | Desktop | **Nej** | Meny, bredd, hierarki. |
+| Playwright | Regression för Idag→Detaljer→Spara, flytta lör→sön, fredagsdistans, Garmin | **Nej** | Testdata / tillgänglig lokal körning. |
+| axe-core | WCAG-automatiserad screening | **Nej** | Browser + DOM på flera vyer. |
+| Lighthouse | Performance, PWA, accessibility | **Nej** | Lokal eller nåbar Pages-miljö. |
+| VoiceOver/TalkBack | Skärmläsare, modal, diagram, nav | **Nej** | Faktiska enheter. |
+| 200/400 % zoom | Reflow och textskalning | **Nej** | Browser- och enhetstest. |
+| Offline/PWA | Första online-cache, omladdning offline, uppdateringsbanner | **Nej** | Installerat PWA på mobil. |
+| Dataregression | Ingen ändring av historik/registreringar i UX-faser | **Ej tillämpligt nu** | Vid implementation med syntetisk testlogg och exportjämförelse. |
+
+**Befintlig utvecklar-CI (inte denna granskning):** senaste main-körning av ”Build, test and deploy Pages” var godkänd för commit d52e56f7f735eb87a8948503e982fe90c49744ea. Detta ersätter inte testerna ovan.
+
+### Tvärgående acceptanskriterier för en framtida implementation
+
+- Dagens aktivitet kan identifieras på cirka **3 sekunder**, efter mätning med testpersoner.
+- Fullständiga instruktioner kan nås på **högst ett tryck** från dagens pass.
+- Ett redan komplett, korrekt förifyllt pass kan granskas och markeras på **högst två tryck**; manuell registrering kräver legitim datainmatning och ska inte bedömas som fel enbart på grund av tangenttryck.
+- Nuvarande vecka visar både **planerad löpdistans** och **faktiskt genomförda km** med korrekta enheter.
+- Framtida veckor markeras aldrig som misslyckade på grund av 0 km.
+- **Styrka och vila** behandlas som giltiga planerade aktiviteter; styrka utges aldrig för automatiskt registrerad konditionsträning.
+- Genuint **offline-läge** och befintliga loggar fungerar som tidigare.
+- Ingen **oavsiktlig horisontell sidscroll**; diagrammets avsiktliga svep behålls.
+- Alla väsentliga knappar når designmålet **44 × 44 px** eller har likvärdigt tillgängligt mål/avstånd enligt relevanta standarder.
+- Kontrast, fokus, textskalning och relevant **WCAG 2.2 AA** verifieras i körande applikation.
+- Ingen förändring av **programmet, träningshistoriken, Garmin-logiken eller lagringsformatet** ingår i denna rapport.
+
+## Tio viktigaste rekommendationerna – prioriterad slutlista
+
+1. **Visa nästa träningspass på Idag.** Dagens aktivitet och kommande aktivitet ska förstås utan att leta i Veckoplan (UX-01).
+2. **Låt veckoplanens pass komma före tävlingskortet.** Träningsbeslutet nu är viktigare än nedräkningen (UX-02).
+3. **Markera aktuell programvecka tydligt i statistik och plan.** Behåll hela 29-veckorshistoriken men gör sammanhanget begripligt (UX-03/10).
+4. **Skilj framtida ej påbörjade veckor från faktiskt 0 km.** Undvik falska signaler om missade pass (UX-04).
+5. **Visa träningshistorik före säkerhetskopieringsinstruktioner.** Flytta backup till kontextuell sekundär position med tydlig riskstatus (UX-05).
+6. **Förenkla läsning och registrering av pass.** Huvudupplägg synligt direkt, fulla segment och avancerade formulär vid behov (UX-06).
+7. **Förbättra de mobila passkortens handlingshierarki.** Prioritera Öppna/Registrera före flytt och distansval i trånga layouter (UX-07).
+8. **Visa programfas och progression även på mobil.** Vinterbas → Övergång → Halvmaraton, utan krav på serier eller straff för vila (UX-08).
+9. **Standardisera färger, ikoner och tillstånd.** Ett mörkt designsystem som markerar kvalitet, långpass, styrka, vila och genomfört konsekvent (UX-09).
+10. **Verifiera i verkliga mobila miljöer och med hjälpmedel före release.** Sex viewportstorlekar, stora texter, skärmläsare, offline, manuell loggning och Garmin-testdata (UX-13/19).
+
+---
+
+**Beslutsunderlag:** Den rekommenderade första leveransen är Fas 1 (UX-01, UX-03/04, UX-10, UX-14 och diskretare DeviceStatus), under förutsättning att den godkänns i separat designgranskning. **Ingen appkod, träningshistorik, programdata eller deployment har ändrats av denna audit.**
