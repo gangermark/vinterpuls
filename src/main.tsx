@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowUpRight,ArrowLeft,ArrowRight,Check,CalendarDays,ChartNoAxesCombined,Activity,Bike,Dumbbell,Footprints,Leaf,Zap,Moon,Download,Upload,X,Flag}from'lucide-react';
+import{ArrowUpRight,ArrowLeft,ArrowRight,Check,CalendarDays,ChartNoAxesCombined,Activity,Bike,Dumbbell,Footprints,Leaf,Zap,Moon,Mountain,Download,Upload,X,Flag}from'lucide-react';
 import program from './program.json';
 import future from './futureProgram.json';
 import {SegmentDetails,type TrainingSegment} from './SegmentDetails';
@@ -102,7 +102,7 @@ return <div className="app"><aside><a className="brand" href="#" onClick={e=>{e.
  <div><dt>Registrerad träningstid</dt><dd>{totals.totalMinutes.toLocaleString('sv-SE')} min</dd><small>Löpning och spinning</small></div>
  <div className="week-balance"><dt>Planerad styrka och vila</dt><dd>{weekBalance.strength} styrkepass · {weekBalance.rest} vilodagar</dd><small>Planerat, inte registrerad träningstid</small></div>
 </dl>
-<div className="sessions">{weekSessions.map(s=><SessionCard key={s.id} s={s} log={getLog(s)} open={open} move={move} ready={ready} today={today} onDistanceChange={changeFridayDistance}/>)}</div>{!weekSessions.length&&<p className="empty">Inga pass planerade den här veckan.</p>}{outside.length>0&&<details className="outside-plan"><summary>Pass utanför programperioden ({outside.length})</summary><div className="sessions">{outside.map(s=><SessionCard key={s.id} s={s} log={getLog(s)} open={open} move={move} ready={ready} today={today} onDistanceChange={changeFridayDistance}/>)}</div></details>}<div className="footnote"><Bike size={18}/><p>Vädret bestämmer inte. <span>Alla löppass har ett spinningalternativ.</span></p><span className="legend"><i/> Löpning <i/> Vila</span></div>
+<div className="sessions">{weekSessions.map(s=><SessionCard key={s.id} s={s} log={getLog(s)} open={open} move={move} ready={ready} today={today} onDistanceChange={changeFridayDistance}/>)}</div>{!weekSessions.length&&<p className="empty">Inga pass planerade den här veckan.</p>}{outside.length>0&&<details className="outside-plan"><summary>Pass utanför programperioden ({outside.length})</summary><div className="sessions">{outside.map(s=><SessionCard key={s.id} s={s} log={getLog(s)} open={open} move={move} ready={ready} today={today} onDistanceChange={changeFridayDistance}/>)}</div></details>}<div className="footnote"><Bike size={18}/><p>Vädret bestämmer inte. <span>Alla löppass har ett spinningalternativ.</span></p><span className="legend" aria-label="Aktiviteter i veckoplanen"><span><Footprints size={16}/> Löpning</span><span><Dumbbell size={16}/> Planerad styrka</span><span><Moon size={16}/> Vila</span></span></div>
 <details className="race-goals">
  <summary>Mot Göteborgsvarvet · {daysUntilRace} dagar kvar</summary>
  <p>22 maj 2027 · 21,0975 km · mål under 2 timmar</p>
