@@ -14,7 +14,7 @@ import {validateImport} from './importLog';
 import{TcxImport}from'./TcxImport';
 import {possibleDuplicates,backupSnapshot,backupStatus} from './trainingAssist';
 import {HillDetails,type HillIntervals} from './HillDetails';
-type Session=typeof program.weeks[number]['sessions'][number] & {hillIntervals?:HillIntervals;segments?:TrainingSegment[];optional?:boolean;archived?:boolean;distanceOptionsKm?:number[]};
+type Session={id:string;date:string;dayOfWeek:number;timeOfDay:string;loggingMode:string;type:string;title:string;instructions:string;plannedDistanceKm?:number;distanceIsEstimate?:boolean;spinningAlternative?:{type:string;durationMinutes:number;instructions:string;loggingMode:string;countsAsRunningKm:boolean};hillIntervals?:HillIntervals;segments?:TrainingSegment[];optional?:boolean;archived?:boolean;distanceOptionsKm?:number[];durationMinutes?:number};
 const allWeeks:any[]=[...program.weeks,...future.weeks];
 const weekStart=(w:any):string=>w.startDate??w.sessions[0].date;
 const weekEnd=(w:any)=>w.endDate??w.sessions[w.sessions.length-1].date;
