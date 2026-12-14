@@ -20,7 +20,7 @@ jobs:
       - run: pnpm build
       - name: Install standalone browser tooling
         run: |
-          npm install --prefix /tmp/vinterpuls-playwright --no-save playwright
+          npm install --prefix /tmp/vinterpuls-playwright --no-save playwright axe-core
           /tmp/vinterpuls-playwright/node_modules/.bin/playwright install chromium --with-deps
       - name: Run viewport and interaction smoke tests
         run: |
