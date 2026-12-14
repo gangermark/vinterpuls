@@ -241,3 +241,58 @@
 .legend>span:nth-child(2) svg{color:var(--color-strength)}
 .legend>span:nth-child(3) svg{color:var(--color-rest)}
 @media(max-width:760px){.footnote .legend{width:100%;margin-left:0}}
+
+
+/* Fas 4 – Experience Refinement, förbättrat reflow och dialoger. */
+.phase-progress{display:grid;gap:var(--space-3);padding:var(--space-4);margin:0 0 var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card)}
+.phase-progress>div{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.phase-progress strong{font-size:var(--font-size-body)}
+.phase-progress span{color:var(--color-text-secondary);font-size:var(--font-size-meta)}
+.phase-progress progress{width:100%;height:8px;accent-color:var(--color-primary)}
+.phase-current{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--color-border);border-radius:var(--radius-card);color:var(--color-text-secondary);font-size:var(--font-size-meta)}
+.phase-current span{color:var(--color-text);font-weight:700}
+.phase-current button{margin-left:auto;background:var(--color-control);border:1px solid var(--color-border);border-radius:var(--radius-control);min-height:44px;padding:8px 12px}
+.context-help{border:1px solid var(--color-border);border-radius:var(--radius-card);margin:12px 0;padding:0 14px;background:var(--color-surface)}
+.context-help summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:var(--font-size-meta);font-weight:650}
+.context-help p,.context-intro{font-size:var(--font-size-meta);color:var(--color-text-secondary);line-height:1.55}
+.context-help p{margin:8px 0 12px}
+.secondary-button.history-toggle{display:block;width:100%;border:1px solid var(--color-interactive-border);background:var(--color-control);padding:11px 14px;min-height:44px;border-radius:var(--radius-control);font-size:var(--font-size-meta);margin-top:var(--space-4)}
+.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-gutter:stable}
+.table-scroll:focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.table-scroll th,.table-scroll td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.inline-error{color:var(--color-error);background:var(--color-error-surface);border:1px solid var(--color-error);padding:10px 12px;border-radius:var(--radius-control);font-size:var(--font-size-meta);line-height:1.5}
+.inline-hint{color:var(--color-warning);font-size:var(--font-size-meta)}
+/* Inbyggda modala dialoger isolerar tangentbordsfokus och stödjer Escape. */
+.modal-backdrop{background:transparent;backdrop-filter:none;pointer-events:none}
+.modal-backdrop dialog[open]{pointer-events:auto}
+dialog:modal{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#050d19c7;backdrop-filter:blur(3px)}
+dialog:modal .close{min-width:44px;min-height:44px}
+@media(max-width:760px){
+ .phase-progress>div{align-items:flex-start;flex-direction:column;gap:4px}
+ .phase-current{gap:6px}
+ .weekbar,.weekcontrols,.week-totals,.session,.chart,.stat,.log-history,.garmin-panel{min-width:0;max-width:100%}
+ .chart,.week-totals{overflow-wrap:anywhere}
+ .weekcontrols select{min-width:0;max-width:145px}
+ .stat strong{overflow-wrap:anywhere}
+ .phase-current button{margin-left:0}
+ dialog:modal{inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:94dvh;border-radius:var(--radius-dialog) var(--radius-dialog) 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ main{padding-inline:12px}
+ .session{grid-template-columns:52px 40px minmax(0,1fr)}
+ .session-tags{flex-wrap:wrap}
+ .session-tags small{white-space:normal}
+ .week-totals{grid-template-columns:1fr}
+ .stat-grid{grid-template-columns:1fr}
+ .stat{padding:14px}
+ .chart{padding:12px}
+ .chart-context button{width:100%}
+ .weekcontrols{max-width:100%}
+ .weekcontrols select{max-width:min(140px,40vw)}
+ .nav{font-size:12px;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .bars{scroll-behavior:auto}
+ dialog:modal{animation:none}
+}
