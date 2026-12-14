@@ -19,6 +19,7 @@ try {
  const {suggestSessions,possibleDuplicates,backupSnapshot,backupStatus}=await moduleFrom('trainingAssist');
  const {scheduledSessions,validateSchedule,validateFridayDistances}=await moduleFrom('schedule');
  const {nextTrainingSession,programWeekStatus,displayedWeekRange}=await moduleFrom('uxPhase1');
+ const {sessionCategory,sessionCategoryLabels,plannedWeekBalance}=await moduleFrom('designSystem');
  const {validateActivities,unimported}=await moduleFrom('garmin');
  const {validateImport}=await moduleFrom('importLog');
  const {summarizeWeek,entriesBetween,performedDate}=await moduleFrom('summary');
@@ -80,6 +81,33 @@ try {
  assert.equal(displayedWeekRange(7,29),'V7–V12 av 29');
  assert.equal(displayedWeekRange(25,29),'V25–V29 av 29');
  console.log('PASS: UX fas 1 nästa pass, flyttad träning, framtida veckor och horisontell veckoindikator.');
+ const w7=program.weeks[6].sessions.filter(s=>!s.archived);
+ const balance=plannedWeekBalance(w7);
+ assert.deepEqual(balance,{running:3,strength:3,rest:1},'Styrka och vila är enbart planerade aktiviteter');
+ const item=(id)=>w7.find(s=>s.id===id);
+ assert.equal(sessionCategory(item('w07-d1')),'quality');
+ assert.equal(sessionCategory(item('w07-d3')),'recovery');
+ assert.equal(sessionCategory(item('w07-d6')),'long');
+ assert.equal(sessionCategory(item('w07-d5')),'strength');
+ assert.equal(sessionCategory(item('w07-d7')),'rest');
+ assert.equal(sessionCategory(item('w07-d1'),'spinning'),'spinning','Registrerad spinning har egen kategori');
+ assert.equal(sessionCategoryLabels.strength,'Styrka');
+ assert.equal(sessionCategoryLabels.rest,'Vila');
+ assert.equal(sessionCategoryLabels.spinning,'Spinning');
+ assert.equal(sessionCategory({type:'running',id:'w01-d3',title:'Lugn distans'}),'easy');
+ assert.equal(sessionCategory({type:'running',id:'p25-d6',title:'Kungsbackaloppet',dayOfWeek:6}),'long');
+ assert.deepEqual(plannedWeekBalance([]),{running:0,strength:0,rest:0});
+ const stylesheet=readFileSync('src/style.css','utf8');
+ const colors=['--color-bg','--color-surface','--color-primary','--color-text','--color-text-secondary','--color-quality','--color-long','--color-strength','--color-recovery','--color-rest','--color-spinning','--color-success','--color-warning','--color-error'];
+ for(const color of colors)assert(stylesheet.includes(color+':'),'Saknar design-token '+color);
+ const cssVariables=[...stylesheet.matchAll(/var\((--color-[a-z-]+)\)/g)].map(match=>match[1]);
+ for(const token of cssVariables)assert(stylesheet.includes(token+':'),'Odefinierad CSS-variabel '+token);
+ const page=readFileSync('src/main.tsx','utf8');
+ assert(page.includes('Planerad styrka och vila')&&page.includes('Planerat, inte registrerad träningstid'));
+ assert(page.includes('data-session-category={sessionCategory(s,log?.activityType)}'));
+ assert(!page.includes('Genomförd styrka ·'),'Styrketräning får inte presenteras som faktiskt registrerad');
+ console.log('PASS: UX fas 3 – samordnade kategorier/etiketter, planerad styrka/vila och fullständiga design-tokens.');
+
 
  assert.equal(performedDate({...run,sessionId:'w07-d6',performedDate:'2026-12-19'},sessions),'2026-12-19');
  assert.equal(summarizeWeek([{...spin,sessionId:'w07-d3',performedDate:'2026-12-18'}]).runningKm,0);
