@@ -23,7 +23,7 @@ const weekEnd=(w:any)=>w.endDate??w.sessions[w.sessions.length-1].date;
 const all:Session[]=allWeeks.flatMap(w=>w.sessions);const days=['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
 const localDate=()=>new Date().toLocaleDateString('sv-SE');
 const dateLabel=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
-const Icon=({type,size=21,category}:{type:string;size?:number;category?:SessionCategory})=>{const kind=category??(type==='running'?'easy':type==='spinning'?'spinning':type==='rest'?'rest':'strength');return kind==='quality'?<Zap size={size}/>:kind==='long'?<Mountain size={size}/>:kind==='strength'?<Dumbbell size={size}/>:kind==='recovery'?<Leaf size={size}/>:kind==='rest'?<Moon size={size}/>:kind==='spinning'?<Bike size={size}/>:<Footprints size={size}/>;};
+const Icon=({type,size=24,category}:{type:string;size?:number;category?:SessionCategory})=>{const kind=category??(type==='running'?'easy':type==='spinning'?'spinning':type==='rest'?'rest':'strength');return kind==='quality'?<Zap size={size}/>:kind==='long'?<Mountain size={size}/>:kind==='strength'?<Dumbbell size={size}/>:kind==='recovery'?<Leaf size={size}/>:kind==='rest'?<Moon size={size}/>:kind==='spinning'?<Bike size={size}/>:<Footprints size={size}/>;};
 function App(){const[pendingEntry,setPendingEntry]=useState<Entry|null>(null);const[backupCopy,setBackupCopy]=useState(()=>{try{return localStorage.getItem('vinterpuls-backup-snapshot')||''}catch{return ''}});const formRef=useRef<HTMLFormElement>(null);
 const passDialogRef=useRef<HTMLDialogElement>(null);
 const passTrigger=useRef<HTMLElement|null>(null);
