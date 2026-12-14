@@ -85,3 +85,58 @@
  .chart-context button{width:auto}
  .device-status.status-quiet{padding:2px 0;min-height:20px}
 }
+
+.weekbar{gap:12px;margin:0 0 12px}
+.week-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:12px;background:#111f31;border:1px solid var(--border);border-radius:10px}
+.week-totals dt,.week-totals small{color:var(--muted);font-size:13px;line-height:1.35}
+.week-totals dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.week-totals small{display:block}
+.race-goals,.secondary-section{margin:14px 0 0;padding:0 14px;border:1px solid var(--border);border-radius:10px}
+.secondary-section{background:#111f31}
+.race-goals>summary,.secondary-section>summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;line-height:1.4}
+.race-goals[open],.secondary-section[open]{padding-bottom:14px}
+.race-goals>p{color:var(--muted);margin:4px 0}
+.race-goals+.backup-reminder{margin-top:14px}
+.log-history h2{margin:0;font-size:20px}
+.log-history>p{margin:4px 0 12px}
+.log-values{display:grid;text-align:right;color:var(--muted)}
+.logrow>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.log-backup-warning{margin-top:14px;border-inline-start:3px solid #bca471;padding:8px 12px;color:#edce8b}
+.log-backup-warning p{margin:2px 0 0;font-size:14px}
+.secondary-section .log-tools,.secondary-section .backup-card{margin:0 0 12px}
+.secondary-section .migration{margin:0;padding:12px}
+.secondary-section .migration h2{margin:0;font-size:17px}
+.secondary-section .garmin-panel{margin:0}
+.registration>summary{color:var(--accent)}
+.registration .formgrid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.registration .formgrid label{min-width:0}
+.registration input[type=date]{min-width:0}
+.pass-dose{font-weight:650;margin:0 0 8px}
+.pass-overview p{margin:5px 0}
+.pass-overview p,.instructions{overflow-wrap:anywhere}
+.session{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(142px,auto);gap:10px 16px}
+.session-end,.prominent .session-end{display:grid;width:auto;gap:8px;margin:0;min-width:0;justify-content:stretch}
+.session-dose{font-size:16px;text-align:right}
+.session-dose small{margin:0}
+.session-end .session-open,.prominent .session-end .session-open{width:100%;height:auto;min-width:44px;min-height:44px;display:inline-flex;margin:0;padding:8px 12px;background:var(--accent);color:#0b2035;font-size:14px;line-height:1.4}
+.prominent .session-end .session-open{min-height:52px}
+.session-planning{grid-column:3/-1;justify-self:end;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;border-top:1px solid var(--border);padding-top:8px;width:100%}
+.session-planning .move-date{min-height:44px;padding:8px 12px;background:#213b58;color:#c3d7ee;border:1px solid var(--border);border-radius:7px;font-size:14px}
+.friday-distance-inline select{min-height:44px;background:#1a304a}
+@media(max-width:760px){
+ .heading-plan,.heading-log{padding:10px 0 12px}
+ .weekbar{align-items:flex-start;flex-wrap:wrap}
+ .weekbar h2 span{margin-top:2px}
+ .week-totals{gap:8px;padding:9px}
+ .session{grid-template-columns:auto auto minmax(0,1fr);gap:8px 10px;padding:12px}
+ .session h3{overflow-wrap:anywhere}
+ .session-end,.prominent .session-end{grid-column:1/-1;width:100%}
+ .session-dose,.info-label{ text-align:left }
+ .session-planning{grid-column:1/-1;justify-content:flex-start}
+ .log-values{max-width:36%}
+ .switch button{min-width:0;flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .heading-plan .eyebrow,.heading-log .eyebrow{display:none}
+ .weekcontrols select{max-width:145px}
+}
