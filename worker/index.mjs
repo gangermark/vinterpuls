@@ -46,9 +46,10 @@ export function createWorker(upstream=fetch){
     const earliest=new Date(Date.now()-58*DAY).toISOString().slice(0,10);
     const history=await listAnalyticsActivities(env.DB,earliest);
     const metrics=compareRunningPeriods(history);
-    const analysis=await makeAiAnalysis(env,metrics,upstream);
+    const newLatest=newRuns[0];
+    const latestRun={date:newLatest.date,distanceKm:newLatest.distanceKm,durationMinutes:newLatest.durationMinutes,averageHeartRate:newLatest.averageHeartRate??null};
+    const analysis=await makeAiAnalysis(env,{...metrics,latestRun},upstream);
     if(analysis){
-     const newLatest=newRuns[0];
      await env.DB.prepare('INSERT OR IGNORE INTO analysis_reports(created_at,latest_activity_id,activity_count,analysis_text) VALUES(?,?,?,?)')
       .bind(new Date().toISOString(),newLatest.id,history.length,analysis).run();
      reportCreated=true;
