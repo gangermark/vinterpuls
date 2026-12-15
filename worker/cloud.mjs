@@ -1,6 +1,6 @@
 import {normalizeActivities} from './activities.mjs';
 const DAY=86400000;
-export const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T12:00:00Z').toISOString?.().slice(0,10)===d;
+export const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 export function defaultSyncRange(now=new Date()){
  const today=now.toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
  const start=new Date(now.getTime()-7*DAY).toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
