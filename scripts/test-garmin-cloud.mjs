@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import {validDate,checkRange,defaultSyncRange,compareRunningPeriods,upsertActivities} from '../worker/cloud.mjs';
 import {makeAiAnalysis} from '../worker/ai.mjs';
+import {parseD1List,generateConfig} from '../worker/prepare-cloud.mjs';
 import {splitDateRange} from '../worker/backfill.mjs';
 import {createWorker} from '../worker/index.mjs';
+
+const testUuid='eae63845-9f48-4f4f-884a-e2bfd0399248';
+const list=parseD1List(JSON.stringify([{name:'another',uuid:'f7834740-6391-475c-b2d8-c47a79f54a67'},{name:'vinterpuls-training',uuid:testUuid}]));
+assert.equal(list.length,2);
+const config=generateConfig({name:'vinterpuls-garmin',main:'index.mjs',compatibility_date:'2026-11-04',workers_dev:true,vars:{ALLOWED_ORIGIN:'https://gangermark.github.io'}},list);
+assert.equal(config.keep_vars,true);
+assert.equal(config.d1_databases[0].database_id,testUuid);
+assert.equal(config.d1_databases[0].binding,'DB');
+assert.deepEqual(config.triggers.crons,['17 */3 * * *']);
+assert.equal(config.vars.AI_ANALYSIS_ENABLED,'false');
+assert.throws(()=>generateConfig({name:'other-worker',main:'index.mjs'},list),/Fel Worker/);
+assert.throws(()=>generateConfig({name:'vinterpuls-garmin',main:'index.mjs'},[]),/D1-databas/);
+assert.throws(()=>generateConfig({name:'vinterpuls-garmin',main:'index.mjs',kv_namespaces:[{binding:'OLD'}]},list),/befintliga bindningar/);
+console.log('PASS: säker Wrangler-konfiguration, D1-uppslag, AI av och driftsättningsskydd.');
+
 assert.equal(validDate('2026-12-15'),true);
 assert.deepEqual(splitDateRange('2026-12-01','2026-12-31'),[{startDate:'2026-12-01',endDate:'2026-12-29'},{startDate:'2026-12-30',endDate:'2026-12-31'}]);
 assert.throws(()=>splitDateRange('2026-02-30','2026-03-01'));
