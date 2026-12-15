@@ -100,6 +100,18 @@ assert.equal(aiCalls,0,'AI är opt-in och får inte anropas som standard');
 const ai=await makeAiAnalysis({...env,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'},metrics,upstream);
 assert(ai?.includes('Löpvolymen'));assert.equal(aiCalls,1);
 assert.equal(await makeAiAnalysis(env,metrics,upstream),null);
+
+const aiDb=new MemoryD1();
+const aiEnv={...env,DB:aiDb,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'};
+const aiWorker=createWorker(upstream);let aiBackground;
+aiWorker.scheduled(null,aiEnv,{waitUntil:p=>{aiBackground=p}});
+await aiBackground;
+assert.equal(aiDb.reports.length,1,'AI-rapport ska bara skapas för nya löppass när samtycke aktiverats');
+assert.equal((await (await aiWorker.fetch(request('/analytics'),aiEnv)).json()).latestReport.text.includes('Löpvolymen'),true);
+aiWorker.scheduled(null,aiEnv,{waitUntil:p=>{aiBackground=p}});
+await aiBackground;
+assert.equal(aiDb.reports.length,1,'Synkad dubblett får inte generera ny AI-rapport');
+
 const noDB=await worker.fetch(request(),{...env,DB:undefined});
 assert.equal(noDB.status,503,'Legacy Worker ska vara intakt även utan D1');
 console.log('PASS: Garmin cloud – API-autentisering, cron, D1 upsert/dubbletter, begränsad historik, AI-opt-in, säkerhetskontroller och summeringar.');
