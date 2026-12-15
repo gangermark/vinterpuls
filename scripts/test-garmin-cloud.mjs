@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import {validDate,checkRange,defaultSyncRange,compareRunningPeriods,upsertActivities} from '../worker/cloud.mjs';
 import {makeAiAnalysis} from '../worker/ai.mjs';
+import {splitDateRange} from '../worker/backfill.mjs';
 import {createWorker} from '../worker/index.mjs';
 assert.equal(validDate('2026-12-15'),true);
+assert.deepEqual(splitDateRange('2026-12-01','2026-12-31'),[{startDate:'2026-12-01',endDate:'2026-12-29'},{startDate:'2026-12-30',endDate:'2026-12-31'}]);
+assert.throws(()=>splitDateRange('2026-02-30','2026-03-01'));
+
 for(const value of ['not-a-date','2026-02-30','2026-14-01',null])assert.equal(validDate(value),false);
 assert.throws(()=>checkRange('2026-01-01','2026-05-01',31));
 assert.deepEqual(checkRange('2026-12-01','2026-12-20'),{startDate:'2026-12-01',endDate:'2026-12-20'});
