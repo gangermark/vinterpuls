@@ -12,7 +12,7 @@ const config=generateConfig({name:'vinterpuls-garmin',main:'index.mjs',compatibi
 assert.equal(config.keep_vars,true);
 assert.equal(config.d1_databases[0].database_id,testUuid);
 assert.equal(config.d1_databases[0].binding,'DB');
-assert.deepEqual(config.triggers.crons,['17 */3 * * *']);
+assert.deepEqual(config.triggers.crons,['*/30 * * * *']);
 assert.equal(config.vars.AI_ANALYSIS_ENABLED,'false');
 assert.throws(()=>generateConfig({name:'other-worker',main:'index.mjs'},list),/Fel Worker/);
 assert.throws(()=>generateConfig({name:'vinterpuls-garmin',main:'index.mjs'},[]),/D1-databas/);
@@ -34,6 +34,14 @@ const metrics=compareRunningPeriods(runs,new Date('2026-12-15T12:00:00Z'));
 assert.equal(metrics.recent.runs,1);assert.equal(metrics.previous.runs,1);
 assert.equal(metrics.recent.paceSecPerKm,372);assert.equal(metrics.volumeChangePercent,0);
 assert(metrics.interpretation.includes('inte avgöras'));
+const boundaryDates=['2026-10-20','2026-10-21','2026-11-17','2026-11-18','2026-12-15','2026-12-16'];
+const boundaryRuns=boundaryDates.map(date=>({date,activityType:'running',distanceKm:5,durationMinutes:30}));
+const boundary=compareRunningPeriods(boundaryRuns,new Date('2026-12-14T23:30:00Z'));
+assert.deepEqual(boundary.range,{previousStart:'2026-10-21',previousEnd:'2026-11-17',recentStart:'2026-11-18',end:'2026-12-15'});
+assert.equal(boundary.recent.runs,2);
+assert.equal(boundary.previous.runs,2);
+assert.equal(boundary.recent.minutes,60);
+assert.equal(boundary.recent.km,10);
 class MemoryD1{
  constructor(){this.activities=new Map();this.syncs=[];this.reports=[];}
  prepare(sql){

@@ -5,6 +5,7 @@
   "main": "index.mjs",
   "compatibility_date": "2026-11-04",
   "workers_dev": true,
+  "preview_urls": false,
   "vars": {
     "ALLOWED_ORIGIN": "https://gangermark.github.io",
     "AI_ANALYSIS_ENABLED": "false"
@@ -14,6 +15,6 @@
     "database_name": "vinterpuls-training",
     "database_id": "ERSATT_MED_D1_DATABASE_ID"
   }],
-  "triggers": { "crons": ["17 */3 * * *"] },
-  "observability": { "enabled": false }
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true, "logs": { "enabled": true } }
 }

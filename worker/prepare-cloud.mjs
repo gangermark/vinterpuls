@@ -43,7 +43,7 @@ export function generateConfig(base,databases){
   ...base,keep_vars:true,
   vars:{...base.vars,AI_ANALYSIS_ENABLED:'false'},
   d1_databases:[{binding:bindingName,database_name:databaseName,database_id:id}],
-  triggers:{crons:['17 */3 * * *']},
+  triggers:{crons:['*/30 * * * *']},
  };
 }
 function wrangler(args){
@@ -61,7 +61,7 @@ export function run(){
  console.log('Konfigurationen skapad lokalt: worker/wrangler.local.jsonc (Git-ignorerad).');
  console.log('Worker: '+config.name+' | D1: '+databaseName+' | bindning: '+bindingName);
  console.log('AI_ANALYSIS_ENABLED=false. Befintliga Cloudflare Secrets ändras inte.');
- console.log('Schemalagd Garmin-synk: var tredje timme vid minut 17 (UTC).');
+ console.log('Schemalagd Garmin-synk: var 30:e minut (UTC).');
  console.log('Kör Wranglers dry-run utan att publicera...');
  process.stdout.write(wrangler(['deploy','--config','wrangler.local.jsonc','--dry-run']));
  if(!deploy){

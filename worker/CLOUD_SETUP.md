@@ -22,7 +22,7 @@ När dry-run-resultatet har granskats kan Workern publiceras med:
 node worker/prepare-cloud.mjs --deploy
 ```
 
-Den andra kommandoraden kör en ny dry-run först och avbryter vid fel. Den publicerar sedan **samma befintliga Worker** och registrerar cron-schemat var tredje timme. GitHub Pages-frontenden uppdateras inte av detta; den nya analysvyn ligger fortfarande kvar i en separat PR tills den uttryckligen publiceras.
+Den andra kommandoraden kör en ny dry-run först och avbryter vid fel. Den publicerar sedan **samma befintliga Worker** och registrerar cron-schemat var 30:e minut. GitHub Pages-frontenden uppdateras inte av detta; den nya analysvyn ligger fortfarande kvar i en separat PR tills den uttryckligen publiceras.
 
 **Säkerhetskontroll:** Om Workern har andra bindningar än dem som syns i `worker/wrangler.jsonc` måste konfigurationen granskas före deployment. Skriptet avbryter om okända bindningar deklareras i baskonfigurationen, men kan inte upptäcka alla eventuella bindningar som bara lagts till via Cloudflare Dashboard. Bevara sådana bindningar i den slutliga Wrangler-konfigurationen innan driftsättning.
 
@@ -30,7 +30,7 @@ Den andra kommandoraden kör en ny dry-run först och avbryter vid fel. Den publ
 
 - Cloudflare Worker hämtar Garmin-aktiviteter med Garmins officiella personliga API.
 - En **Cloudflare D1**-databas lagrar löpning/spinning som kompakt sammanfattning, utan GPS-positioner, råa FIT-filer, sömn, HRV eller namn på användaren.
-- Schemalagd körning var tredje timme (UTC) med överlappande sju dagar, och Garmin-ID som unik nyckel. Dubbletter kan inte skapas vid upprepade körningar.
+- Schemalagd körning var 30:e minut (UTC) med överlappande sju dagar, och Garmin-ID som unik nyckel. Dubbletter kan inte skapas vid upprepade körningar.
 - Skyddade HTTP-endpoints med samma **APP_ACCESS_TOKEN** som den gamla Garmin-anslutningen: `GET /history`, `GET /analytics` och `POST /sync`.
 - Nuvarande `GET /activities` med senaste 30 dagarnas pass och manuell matchning i appen finns kvar.
 - Den nya analysen visar **beskrivande** volym, passantal, snittfart och snittpuls, senaste fyra veckorna jämfört med föregående fyra. Den kan inte beräkna pulsdrift eller löpekonomi utan mer detaljerad data och jämförbara pass.
@@ -69,7 +69,7 @@ Kontrollera sedan att `GARMIN_API_KEY` och `APP_ACCESS_TOKEN` finns i **Worker S
 npx wrangler deploy --config wrangler.jsonc
 ```
 
-Exempelkonfigurationen innehåller `"triggers": {"crons":["17 */3 * * *"]}`, vilket ger ett schemalagt jobb var tredje timme vid minut 17 (UTC). Ett lagrat Garmin-pass återhämtas vid nästa körning **efter** att det synkroniserats till Garmin Connect; det är inte realtid.
+Exempelkonfigurationen innehåller `"triggers": {"crons":["*/30 * * * *"]}`, vilket ger ett schemalagt jobb vid minut 00 och 30 varje timme (UTC). Ett lagrat Garmin-pass återhämtas vid nästa körning **efter** att det synkroniserats till Garmin Connect; det är inte realtid.
 
 Testa säkert:
 - `GET /status` svarar med `historyEnabled: true`, utan persondata.

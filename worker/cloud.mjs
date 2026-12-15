@@ -60,10 +60,12 @@ export async function listAnalyticsActivities(db,fromDate,limit=1000){
  return result.results??[];
 }
 export function compareRunningPeriods(activities,today=new Date()){
- const cut=new Date(today);cut.setUTCHours(12,0,0,0);
- const start4=new Date(cut.getTime()-28*DAY).toISOString().slice(0,10);
- const start8=new Date(cut.getTime()-56*DAY).toISOString().slice(0,10);
- const end=cut.toISOString().slice(0,10);
+ const end=defaultSyncRange(today).endDate;
+ const endMs=Date.parse(end+'T12:00:00Z');
+ const daysAgo=days=>new Date(endMs-days*DAY).toISOString().slice(0,10);
+ const recentStart=daysAgo(27);
+ const previousStart=daysAgo(55);
+ const previousEnd=daysAgo(28);
  const describe=rows=>{
   const runs=rows.filter(a=>a.activityType==='running'&&Number.isFinite(a.distanceKm)&&a.distanceKm>0&&Number.isFinite(a.durationMinutes)&&a.durationMinutes>0);
   const km=runs.reduce((n,a)=>n+a.distanceKm,0);
@@ -76,10 +78,10 @@ export function compareRunningPeriods(activities,today=new Date()){
    heartRateCoverage:hrRuns.length,
    longRuns:runs.filter(a=>a.distanceKm>=12).length};
  };
- const recent=describe(activities.filter(a=>a.date>=start4&&a.date<=end));
- const previous=describe(activities.filter(a=>a.date>=start8&&a.date<start4));
+ const recent=describe(activities.filter(a=>a.date>=recentStart&&a.date<=end));
+ const previous=describe(activities.filter(a=>a.date>=previousStart&&a.date<=previousEnd));
  const percentChange=previous.km?Math.round((recent.km/previous.km-1)*100):null;
- return {recent,previous,range:{recentStart:start4,previousStart:start8,end},volumeChangePercent:percentChange,
+ return {recent,previous,range:{recentStart,previousStart,previousEnd,end},volumeChangePercent:percentChange,
   interpretation:'Beskrivande värden. Olika terräng, väder, intensitet och passammansättning kan förklara skillnader. Pulsdrift, löpekonomi och tröskelförändring kan inte avgöras från dessa summeringar.'};
 }
 export async function readLatestReport(db){
