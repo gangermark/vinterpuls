@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {validDate,checkRange,defaultSyncRange,compareRunningPeriods,upsertActivities} from '../worker/cloud.mjs';
+import {makeAiAnalysis} from '../worker/ai.mjs';
+import {createWorker} from '../worker/index.mjs';
+assert.equal(validDate('2026-12-15'),true);
+for(const value of ['not-a-date','2026-02-30','2026-14-01',null])assert.equal(validDate(value),false);
+assert.throws(()=>checkRange('2026-01-01','2026-05-01',31));
+assert.deepEqual(checkRange('2026-12-01','2026-12-20'),{startDate:'2026-12-01',endDate:'2026-12-20'});
+assert(defaultSyncRange().startDate<defaultSyncRange().endDate);
+const runs=[{date:'2026-11-25',activityType:'running',distanceKm:10,durationMinutes:65,averageHeartRate:150},
+{date:'2026-12-05',activityType:'running',distanceKm:10,durationMinutes:62,averageHeartRate:145},
+{date:'2026-12-10',activityType:'spinning',durationMinutes:30}];
+const metrics=compareRunningPeriods(runs,new Date('2026-12-15T12:00:00Z'));
+assert.equal(metrics.recent.runs,1);assert.equal(metrics.previous.runs,1);
+assert.equal(metrics.recent.paceSecPerKm,372);assert.equal(metrics.volumeChangePercent,0);
+assert(metrics.interpretation.includes('inte avgöras'));
+class MemoryD1{
+ constructor(){this.activities=new Map();this.syncs=[];this.reports=[];}
+ prepare(sql){const db=this;return {bind(...args){return {
+  async all(){
+   if(sql.includes('SELECT garmin_id FROM activities'))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
+   if(sql.includes('SELECT garmin_id AS id')){const limit=args.at(-1);let rows=[...db.activities.values()].map(x=>({id:x.garmin_id,date:x.activity_date,activityType:x.activity_type,name:x.title,distanceKm:x.distance_km,durationMinutes:x.duration_minutes,averageHeartRate:x.average_hr}));if(sql.includes('WHERE activity_date>=?'))rows=rows.filter(x=>x.date>=args[0]);rows.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));return {results:rows.slice(0,limit)}}
+   throw Error('Unhandled SELECT '+sql);
+  },
+  async run(){
+   if(sql.startsWith('INSERT INTO activities')){const [garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at]=args;db.activities.set(garmin_id,{garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at});return {success:true}}
+   if(sql.startsWith('INSERT INTO sync_runs')){db.syncs.push(args);return {success:true}}
+   if(sql.startsWith('INSERT OR IGNORE INTO analysis_reports')){db.reports.push(args);return {success:true}}
+   throw Error('Unhandled INSERT '+sql);
+  },
+  async first(){
+   if(sql.startsWith('SELECT id, created_at')){const latest=db.reports.at(-1);return latest?{id:db.reports.length,createdAt:latest[0],text:latest[3],activityCount:latest[2]}:null}
+   throw Error('Unhandled FIRST '+sql);
+  }
+  }};}};
+ }
+ async batch(statements){return Promise.all(statements.map(x=>x.run()))}
+}
+const DB=new MemoryD1();
+const examples=[
+ {activityId:101,activityName:'Distans',startTimeLocal:'2026-12-14 08:00:00',activityType:{typeKey:'running'},duration:3600,distance:10000,averageHR:150,startLatitude:57.5},
+ {activityId:102,activityName:'Spinning',startTimeLocal:'2026-12-13 08:00:00',activityType:{typeKey:'indoor_cycling'},duration:1800,distance:20000},
+ {activityId:103,activityName:'Styrka',startTimeLocal:'2026-12-12 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
+];
+const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
+let garminCalls=0,aiCalls=0;
+const upstream=async (url,options)=>{
+ if(url.includes('personal-api-key/token'))return new Response(jwt);
+ if(url.includes('activitylist-service/activities/search/activities')){garminCalls++;assert.equal(options.headers.Authorization,'Bearer '+jwt);return Response.json(examples)}
+ if(url.includes('api.openai.com')){aiCalls++;return Response.json({output:[{content:[{type:'output_text',text:'Löpvolymen är oförändrad. Jämför samma terräng och intensitet.'}]}]})}
+ throw Error('Unknown URL '+url);
+};
+const env={GARMIN_API_KEY:'test-private-key',APP_ACCESS_TOKEN:'test-private-access-secret',ALLOWED_ORIGIN:'https://gangermark.github.io',DB};
+const worker=createWorker(upstream);
+const request=(path='/history',method='GET',token=env.APP_ACCESS_TOKEN)=>new Request('https://vinterpuls.example'+path,{method,headers:{Origin:env.ALLOWED_ORIGIN,Authorization:'Bearer '+token}});
+assert.equal((await worker.fetch(request('/history','GET','wrong'),env)).status,401,'Historik får inte exponeras utan anslutningskod');
+assert.equal((await worker.fetch(request('/analytics','GET','wrong'),env)).status,401);
+assert.equal((await worker.fetch(request('/sync','POST','wrong'),env)).status,401);
+assert.equal((await worker.fetch(request('/sync?startDate=2026-01-01&endDate=2026-06-01','POST'),env)).status,400);
+assert.equal((await worker.fetch(request('/sync?startDate=2050-01-01&endDate=2050-01-10','POST'),env)).status,400);
+let background;worker.scheduled(null,env,{waitUntil:p=>{background=p}});await background;
+assert.equal(DB.activities.size,2,'Endast löpning/spinning lagras');
+assert.equal(DB.syncs.length,1);assert.equal(DB.syncs[0][4],2);
+assert(!JSON.stringify([...DB.activities.values()]).includes('startLatitude'),'GPS ska inte lagras');
+const historyResponse=await worker.fetch(request('/history?limit=1'),env);
+assert.equal(historyResponse.status,200);
+const history=(await historyResponse.json()).activities;
+assert.equal(history.length,1);assert.equal(history[0].id,'101');
+const analyticsResponse=await worker.fetch(request('/analytics'),env);
+assert.equal(analyticsResponse.status,200);
+const analytics=await analyticsResponse.json();
+assert.equal(analytics.metrics.recent.runs,1);assert.equal(analytics.latestReport,null);
+worker.scheduled(null,env,{waitUntil:p=>{background=p}});await background;
+assert.equal(DB.activities.size,2);assert.equal(DB.syncs[1][4],0,'Samma Garmin-ID ska inte dupliceras');
+const syncResponse=await worker.fetch(request('/sync?startDate=2026-12-01&endDate=2026-12-15','POST'),env);
+assert.equal(syncResponse.status,200);assert.equal((await syncResponse.json()).newCount,0);
+assert.equal(garminCalls,3);
+assert.equal(aiCalls,0,'AI är opt-in och får inte anropas som standard');
+const ai=await makeAiAnalysis({...env,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'},metrics,upstream);
+assert(ai?.includes('Löpvolymen'));assert.equal(aiCalls,1);
+assert.equal(await makeAiAnalysis(env,metrics,upstream),null);
+const noDB=await worker.fetch(request(),{...env,DB:undefined});
+assert.equal(noDB.status,503,'Legacy Worker ska vara intakt även utan D1');
+console.log('PASS: Garmin cloud – API-autentisering, cron, D1 upsert/dubbletter, begränsad historik, AI-opt-in, säkerhetskontroller och summeringar.');
