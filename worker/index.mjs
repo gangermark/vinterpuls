@@ -40,14 +40,15 @@ export function createWorker(upstream=fetch){
   await env.DB.prepare('INSERT INTO sync_runs(checked_at,from_date,until_date,processed,new_activities,was_truncated) VALUES(?,?,?,?,?,?)')
    .bind(new Date().toISOString(),range.startDate,range.endDate,stored.processed,stored.newCount,truncated?1:0).run();
   let reportCreated=false;
-  if(stored.newCount>0&&env.AI_ANALYSIS_ENABLED==='true'&&env.OPENAI_API_KEY&&env.OPENAI_MODEL){
+  const newRuns=activities.filter(a=>a.activityType==='running'&&stored.newIds.includes(a.id));
+  if(newRuns.length>0&&env.AI_ANALYSIS_ENABLED==='true'&&env.OPENAI_API_KEY&&env.OPENAI_MODEL){
    try{
     const earliest=new Date(Date.now()-58*DAY).toISOString().slice(0,10);
     const history=await listAnalyticsActivities(env.DB,earliest);
     const metrics=compareRunningPeriods(history);
     const analysis=await makeAiAnalysis(env,metrics,upstream);
     if(analysis){
-     const newLatest=activities.find(a=>stored.newIds.includes(a.id));
+     const newLatest=newRuns[0];
      await env.DB.prepare('INSERT OR IGNORE INTO analysis_reports(created_at,latest_activity_id,activity_count,analysis_text) VALUES(?,?,?,?)')
       .bind(new Date().toISOString(),newLatest.id,history.length,analysis).run();
      reportCreated=true;
