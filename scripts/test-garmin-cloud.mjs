@@ -16,23 +16,40 @@ assert.equal(metrics.recent.paceSecPerKm,372);assert.equal(metrics.volumeChangeP
 assert(metrics.interpretation.includes('inte avgöras'));
 class MemoryD1{
  constructor(){this.activities=new Map();this.syncs=[];this.reports=[];}
- prepare(sql){const db=this;return {bind(...args){return {
-  async all(){
-   if(sql.includes('SELECT garmin_id FROM activities'))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
-   if(sql.includes('SELECT garmin_id AS id')){const limit=args.at(-1);let rows=[...db.activities.values()].map(x=>({id:x.garmin_id,date:x.activity_date,activityType:x.activity_type,name:x.title,distanceKm:x.distance_km,durationMinutes:x.duration_minutes,averageHeartRate:x.average_hr}));if(sql.includes('WHERE activity_date>=?'))rows=rows.filter(x=>x.date>=args[0]);rows.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));return {results:rows.slice(0,limit)}}
-   throw Error('Unhandled SELECT '+sql);
-  },
-  async run(){
-   if(sql.startsWith('INSERT INTO activities')){const [garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at]=args;db.activities.set(garmin_id,{garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at});return {success:true}}
-   if(sql.startsWith('INSERT INTO sync_runs')){db.syncs.push(args);return {success:true}}
-   if(sql.startsWith('INSERT OR IGNORE INTO analysis_reports')){db.reports.push(args);return {success:true}}
-   throw Error('Unhandled INSERT '+sql);
-  },
-  async first(){
-   if(sql.startsWith('SELECT id, created_at')){const latest=db.reports.at(-1);return latest?{id:db.reports.length,createdAt:latest[0],text:latest[3],activityCount:latest[2]}:null}
-   throw Error('Unhandled FIRST '+sql);
+ prepare(sql){
+  const db=this;
+  function command(args){
+   return {
+    async all(){
+     if(sql.includes('SELECT garmin_id FROM activities'))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
+     if(sql.includes('SELECT garmin_id AS id')){
+      const limit=args.at(-1);
+      let rows=[...db.activities.values()].map(x=>({id:x.garmin_id,date:x.activity_date,activityType:x.activity_type,name:x.title,distanceKm:x.distance_km,durationMinutes:x.duration_minutes,averageHeartRate:x.average_hr}));
+      if(sql.includes('WHERE activity_date>=?'))rows=rows.filter(x=>x.date>=args[0]);
+      rows.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+      return {results:rows.slice(0,limit)};
+     }
+     throw Error('Unhandled SELECT '+sql);
+    },
+    async run(){
+     if(sql.startsWith('INSERT INTO activities')){
+      const [garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at]=args;
+      db.activities.set(garmin_id,{garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at});return {success:true};
+     }
+     if(sql.startsWith('INSERT INTO sync_runs')){db.syncs.push(args);return {success:true}}
+     if(sql.startsWith('INSERT OR IGNORE INTO analysis_reports')){db.reports.push(args);return {success:true}}
+     throw Error('Unhandled INSERT '+sql);
+    },
+    async first(){
+     if(sql.startsWith('SELECT id, created_at')){
+      const latest=db.reports.at(-1);
+      return latest?{id:db.reports.length,createdAt:latest[0],text:latest[3],activityCount:latest[2]}:null;
+     }
+     throw Error('Unhandled FIRST '+sql);
+    }
+   };
   }
-  }};}};
+  return {bind(...args){return command(args)},first(){return command([]).first()}};
  }
  async batch(statements){return Promise.all(statements.map(x=>x.run()))}
 }
