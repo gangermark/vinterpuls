@@ -11,7 +11,7 @@ for(const value of ['not-a-date','2026-02-30','2026-14-01',null])assert.equal(va
 assert.throws(()=>checkRange('2026-01-01','2026-05-01',31));
 assert.deepEqual(checkRange('2026-12-01','2026-12-20'),{startDate:'2026-12-01',endDate:'2026-12-20'});
 assert(defaultSyncRange().startDate<defaultSyncRange().endDate);
-const runs=[{date:'2026-11-25',activityType:'running',distanceKm:10,durationMinutes:65,averageHeartRate:150},
+const runs=[{date:'2026-10-25',activityType:'running',distanceKm:10,durationMinutes:65,averageHeartRate:150},
 {date:'2026-12-05',activityType:'running',distanceKm:10,durationMinutes:62,averageHeartRate:145},
 {date:'2026-12-10',activityType:'spinning',durationMinutes:30}];
 const metrics=compareRunningPeriods(runs,new Date('2026-12-15T12:00:00Z'));
