@@ -296,3 +296,19 @@ dialog:modal .close{min-width:44px;min-height:44px}
  .bars{scroll-behavior:auto}
  dialog:modal{animation:none}
 }
+
+
+/* Garmin molnanalys – samma tokens som Vinterpuls, ingen ändring av statistikens datakällor. */
+.cloud-analysis{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:22px;margin-top:24px}
+.cloud-analysis h2{font-size:var(--font-size-section);line-height:1.3}
+.cloud-analysis .muted{line-height:1.6}
+.cloud-analysis-fetch{min-height:48px;border-radius:var(--radius-control);padding:12px 18px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700}
+.cloud-analysis-fetch:disabled{opacity:.6}
+.cloud-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.cloud-analysis-grid>div{display:flex;flex-direction:column;gap:7px;min-width:0;background:var(--color-raised);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:16px}
+.cloud-analysis-grid small{font-size:var(--font-size-meta);color:var(--color-text-secondary)}
+.cloud-analysis-grid strong{font-size:clamp(18px,3vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cloud-analysis-grid span{font-size:var(--font-size-meta);line-height:1.5;color:var(--color-text-secondary)}
+.cloud-analysis-caution{font-size:var(--font-size-meta);line-height:1.65;color:var(--color-text-secondary)}
+.cloud-report{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:600px){.cloud-analysis{padding:16px}.cloud-analysis-grid{grid-template-columns:1fr}}

@@ -3,3 +3,7 @@ dist/
 .openai/*.local.*
 *.tar.gz
 .DS_Store
+
+# Local Cloudflare account-specific deployment config; never commit.
+worker/wrangler.local.jsonc
+worker/.wrangler/
