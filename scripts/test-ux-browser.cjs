@@ -36,6 +36,10 @@ const url=process.env.UX_TEST_URL??'http://127.0.0.1:4173/';
    assert.equal(await page.locator('.table-scroll tbody tr').count(),29);
    await page.getByRole('button',{name:/Visa senaste sex programveckorna/}).click();
    assert.equal(await page.locator('.table-scroll tbody tr').count(),6);
+   const analysis=page.locator('.cloud-analysis');
+   assert(await analysis.isVisible(),'Molnanalyskort ska finnas i Statistik');
+   await analysis.getByRole('button',{name:'Visa Garmin-analys'}).click();
+   assert.match(await analysis.innerText(),/Koppla först Garmin/,'Ingen personlig anslutningskod ska krävas för att visa annat innehåll');
    if(width===390||width===1440){
     await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
     const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
