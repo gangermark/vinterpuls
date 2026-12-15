@@ -1,0 +1,19 @@
+{
+  // Exempel: kopiera värdena till worker/wrangler.jsonc efter att D1 har skapats.
+  // Driftsätt INTE den här filen med platshållaren kvar.
+  "name": "vinterpuls-garmin",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://gangermark.github.io",
+    "AI_ANALYSIS_ENABLED": "false"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "vinterpuls-training",
+    "database_id": "ERSATT_MED_D1_DATABASE_ID"
+  }],
+  "triggers": { "crons": ["17 */3 * * *"] },
+  "observability": { "enabled": false }
+}
