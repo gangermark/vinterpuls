@@ -18,3 +18,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix /tmp/vinterpuls-playwright --no-save playwright axe-core
+          /tmp/vinterpuls-playwright/node_modules/.bin/playwright install chromium --with-deps
+      - name: Run existing and cloud analysis UI regression
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 > /tmp/vinterpuls-preview.log 2>&1 &
+          sleep 3
+          NODE_PATH=/tmp/vinterpuls-playwright/node_modules UX_TEST_URL=http://127.0.0.1:4173/ node scripts/test-ux-browser.cjs
