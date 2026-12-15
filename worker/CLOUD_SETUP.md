@@ -2,6 +2,30 @@
 
 **Status:** Implementerat i separat feature-gren, INTE automatiskt driftsatt. Nuvarande Garmin-panel och IndexedDB fortsätter fungera utan ändring. Allt i den här guiden förutsätter personligt Garmin Connect-konto och Garmins officiella Personal API.
 
+## Snabbaste vägen: automatisk uppsättning med befintlig Wrangler-inloggning
+
+Om D1-databasen `vinterpuls-training` och dess tre tabeller redan finns, och `GARMIN_API_KEY` samt `APP_ACCESS_TOKEN` är lagrade som Cloudflare Secrets, behövs ingen manuell hantering av UUID.
+
+Kör från Vinterpuls-repots rot i VS Code/Codex på din Mac:
+
+```bash
+git switch feature/garmin-cloud-history-analysis
+git pull --ff-only
+node worker/prepare-cloud.mjs
+```
+
+Skriptet hämtar D1-UUID med `wrangler d1 list --json`, skapar en **Git-ignorerad** lokal konfiguration, låter `AI_ANALYSIS_ENABLED=false`, skyddar befintliga vanliga variabler med `keep_vars=true` och kör `wrangler deploy --dry-run` utan publicering. Inga hemliga värden skrivs ut eller kopieras in i kod.
+
+När dry-run-resultatet har granskats kan Workern publiceras med:
+
+```bash
+node worker/prepare-cloud.mjs --deploy
+```
+
+Den andra kommandoraden kör en ny dry-run först och avbryter vid fel. Den publicerar sedan **samma befintliga Worker** och registrerar cron-schemat var tredje timme. GitHub Pages-frontenden uppdateras inte av detta; den nya analysvyn ligger fortfarande kvar i en separat PR tills den uttryckligen publiceras.
+
+**Säkerhetskontroll:** Om Workern har andra bindningar än dem som syns i `worker/wrangler.jsonc` måste konfigurationen granskas före deployment. Skriptet avbryter om okända bindningar deklareras i baskonfigurationen, men kan inte upptäcka alla eventuella bindningar som bara lagts till via Cloudflare Dashboard. Bevara sådana bindningar i den slutliga Wrangler-konfigurationen innan driftsättning.
+
 ## Vad implementationen gör
 
 - Cloudflare Worker hämtar Garmin-aktiviteter med Garmins officiella personliga API.
