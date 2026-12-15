@@ -13,7 +13,7 @@ export async function backfill({from,to,url,token,upstream=fetch,onResult=()=>{}
  if(typeof token!=='string'||token.length<16)throw Error('Anslutningskod saknas');
  const endpoint=new URL(url);
  if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||endpoint.pathname!=='/')throw Error('Ange Workers HTTPS-origin');
- const today=new Date().toISOString().slice(0,10);
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
  if(to>today)throw Error('Slutdatum ligger i framtiden');
  let total=0,newCount=0;
  for(const range of splitDateRange(from,to)){
