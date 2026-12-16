@@ -1,6 +1,7 @@
 import {normalizeActivities} from './activities.mjs';
 import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport} from './cloud.mjs';
 import {makeAiAnalysis} from './ai.mjs';
+import {collectRpe,parseGarminRpe} from './rpe.mjs';
 const HOST='https://personal.connectapi.garmin.com';
 const DAY=86400000;
 export function createWorker(upstream=fetch){
@@ -27,6 +28,19 @@ export function createWorker(upstream=fetch){
   const data=await r.json();if(!Array.isArray(data))throw Error('garmin_fetch');
   return data;
  }
+ async function garminDetail(env,id){
+  if(!/^[1-9]\\d{0,24}$/.test(String(id)))throw Error('invalid_activity');
+  let access=await token(env);
+  const path=HOST+'/activity-service/activity/'+id;
+  const request=()=>upstream(path,{headers:{Authorization:'Bearer '+access,Accept:'application/json'},signal:AbortSignal.timeout(15000)});
+  let r=await request();
+  if(r.status===401){access=await token(env,true);r=await request()}
+  if(r.status===429)throw Error('garmin_rate');
+  if(!r.ok)throw Error('garmin_fetch');
+  const data=await r.json();
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('garmin_fetch');
+  return data;
+ }
  async function getGarmin(env,range){
   return loadGarminSummaries((start,limit,from,to)=>garminPage(env,start,limit,from,to),range);
  }
@@ -39,6 +53,13 @@ export function createWorker(upstream=fetch){
   const stored=await upsertActivities(env.DB,activities);
   await env.DB.prepare('INSERT INTO sync_runs(checked_at,from_date,until_date,processed,new_activities,was_truncated) VALUES(?,?,?,?,?,?)')
    .bind(new Date().toISOString(),range.startDate,range.endDate,stored.processed,stored.newCount,truncated?1:0).run();
+  // RPE is optional: never fail a saved Garmin activity because detail data is absent.
+  let rpeSync={checked:0,found:0,missing:0,failed:0};
+  try{
+   rpeSync=await collectRpe(env.DB,id=>garminDetail(env,id),{fromDate:range.startDate,untilDate:range.endDate});
+  }catch{
+   console.warn('Vinterpuls: RPE-detaljer kunde inte uppdateras; aktiviteterna är sparade');
+  }
   let reportCreated=false;
   const newRuns=activities.filter(a=>a.activityType==='running'&&stored.newIds.includes(a.id));
   if(newRuns.length>0&&env.AI_ANALYSIS_ENABLED==='true'&&env.OPENAI_API_KEY&&env.OPENAI_MODEL){
@@ -59,7 +80,7 @@ export function createWorker(upstream=fetch){
     console.warn('Vinterpuls: AI-analys misslyckades, Garmin-synk sparad');
    }
   }
-  return {processed:stored.processed,newCount:stored.newCount,truncated,fromDate:range.startDate,untilDate:range.endDate,reportCreated};
+  return {processed:stored.processed,newCount:stored.newCount,truncated,fromDate:range.startDate,untilDate:range.endDate,reportCreated,rpeSync};
  }
  return {
   async fetch(request,env){
@@ -71,7 +92,7 @@ export function createWorker(upstream=fetch){
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600'}});
    const url=new URL(request.url);
    if(url.pathname==='/status'&&request.method==='GET')return reply({service:'vinterpuls-garmin',configured:!!env.GARMIN_API_KEY&&!!env.APP_ACCESS_TOKEN,historyEnabled:!!env.DB});
-   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST');
+   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
    if(!endpoint)return reply({error:'Not found'},404);
    if(!env.GARMIN_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<16)return reply({error:'Anslutningen är inte färdigkonfigurerad.'},503);
    const supplied=request.headers.get('Authorization')||'';
@@ -98,6 +119,28 @@ export function createWorker(upstream=fetch){
      const metrics=compareRunningPeriods(items);
      const report=await readLatestReport(env.DB);
      return reply({metrics,latestReport:report,checkedAt:new Date().toISOString()});
+    }
+    if(url.pathname==='/rpe/probe'){
+     const id=url.searchParams.get('activityId')||'';
+     if(!/^[1-9]\\d{0,24}$/.test(id))return reply({error:'Ange ett giltigt activityId.'},400);
+     const existing=await env.DB.prepare('SELECT garmin_id FROM activities WHERE garmin_id=?').bind(id).first();
+     if(!existing)return reply({error:'Aktiviteten finns inte i träningsarkivet.'},404);
+     const rpe=parseGarminRpe(await garminDetail(env,id));
+     // Do not return or log raw Garmin details, including GPS or personal identifiers.
+     return reply({available:rpe!==null,perceivedExertion:rpe});
+    }
+    if(url.pathname==='/rpe/backfill'){
+     const today=defaultSyncRange().endDate;
+     const from=url.searchParams.get('startDate');
+     const until=url.searchParams.get('endDate');
+     if(!from||!until)throw Error('invalid_range');
+     const range=checkRange(from,until,366);
+     if(range.endDate>today)throw Error('invalid_range');
+     const rawLimit=Number(url.searchParams.get('limit')||10);
+     if(!Number.isInteger(rawLimit)||rawLimit<1||rawLimit>10)throw Error('invalid_range');
+     return reply(await collectRpe(env.DB,id=>garminDetail(env,id),{
+      fromDate:range.startDate,untilDate:range.endDate,limit:rawLimit
+     }));
     }
     // Manuell historisk backfill; begränsas till 30 kalenderdagar per anrop.
     const from=url.searchParams.get('startDate');
