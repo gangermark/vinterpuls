@@ -52,11 +52,11 @@ export async function upsertActivities(db,activities,now=new Date().toISOString(
 export async function listStoredActivities(db,limit=50){
  if(!db)throw Error('missing_database');
  const safeLimit=Math.max(1,Math.min(200,Number(limit)||50));
- const result=await db.prepare('SELECT garmin_id AS id, activity_date AS date, activity_type AS activityType, title AS name, distance_km AS distanceKm, duration_minutes AS durationMinutes, average_hr AS averageHeartRate FROM activities ORDER BY activity_date DESC, garmin_id DESC LIMIT ?').bind(safeLimit).all();
- return (result.results??[]).map(row=>({...row,averageHeartRate:row.averageHeartRate??undefined,distanceKm:row.distanceKm??undefined}));
+ const result=await db.prepare('SELECT garmin_id AS id, activity_date AS date, activity_type AS activityType, title AS name, distance_km AS distanceKm, duration_minutes AS durationMinutes, average_hr AS averageHeartRate, rpe AS perceivedExertion FROM activities ORDER BY activity_date DESC, garmin_id DESC LIMIT ?').bind(safeLimit).all();
+ return (result.results??[]).map(row=>({...row,averageHeartRate:row.averageHeartRate??undefined,distanceKm:row.distanceKm??undefined,perceivedExertion:row.perceivedExertion??undefined}));
 }
 export async function listAnalyticsActivities(db,fromDate,limit=1000){
- const result=await db.prepare('SELECT garmin_id AS id, activity_date AS date, activity_type AS activityType, title AS name, distance_km AS distanceKm, duration_minutes AS durationMinutes, average_hr AS averageHeartRate FROM activities WHERE activity_date>=? ORDER BY activity_date DESC, garmin_id DESC LIMIT ?').bind(fromDate,Math.min(2000,limit)).all();
+ const result=await db.prepare('SELECT garmin_id AS id, activity_date AS date, activity_type AS activityType, title AS name, distance_km AS distanceKm, duration_minutes AS durationMinutes, average_hr AS averageHeartRate, rpe AS perceivedExertion FROM activities WHERE activity_date>=? ORDER BY activity_date DESC, garmin_id DESC LIMIT ?').bind(fromDate,Math.min(2000,limit)).all();
  return result.results??[];
 }
 export function compareRunningPeriods(activities,today=new Date()){
@@ -71,11 +71,14 @@ export function compareRunningPeriods(activities,today=new Date()){
   const km=runs.reduce((n,a)=>n+a.distanceKm,0);
   const minutes=runs.reduce((n,a)=>n+a.durationMinutes,0);
   const hrRuns=runs.filter(a=>Number.isFinite(a.averageHeartRate)&&a.averageHeartRate>0);
+  const rpeRuns=runs.filter(a=>Number.isFinite(a.perceivedExertion)&&a.perceivedExertion>=1&&a.perceivedExertion<=10);
   const hrMinutes=hrRuns.reduce((n,a)=>n+a.durationMinutes,0);
   return {runs:runs.length,km:Number(km.toFixed(2)),minutes:Number(minutes.toFixed(1)),
    paceSecPerKm:km?Math.round(minutes*60/km):null,
    averageHeartRate:hrMinutes?Math.round(hrRuns.reduce((n,a)=>n+a.averageHeartRate*a.durationMinutes,0)/hrMinutes):null,
    heartRateCoverage:hrRuns.length,
+   averageRpe:rpeRuns.length?Number((rpeRuns.reduce((n,a)=>n+a.perceivedExertion,0)/rpeRuns.length).toFixed(1)):null,
+   rpeCoverage:rpeRuns.length,
    longRuns:runs.filter(a=>a.distanceKm>=12).length};
  };
  const recent=describe(activities.filter(a=>a.date>=recentStart&&a.date<=end));
