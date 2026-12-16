@@ -118,7 +118,9 @@ export function createWorker(upstream=fetch){
      const items=await listAnalyticsActivities(env.DB,earliest);
      const metrics=compareRunningPeriods(items);
      const report=await readLatestReport(env.DB);
-     return reply({metrics,latestReport:report,checkedAt:new Date().toISOString()});
+     const recentRpe=items.filter(a=>a.activityType==='running'&&a.date>=metrics.range.recentStart&&a.date<=metrics.range.end&&Number.isFinite(a.perceivedExertion)&&a.perceivedExertion>=1&&a.perceivedExertion<=10).slice(0,12)
+     .map(a=>({date:a.date,name:a.name,perceivedExertion:a.perceivedExertion}));
+    return reply({metrics,recentRpe,latestReport:report,checkedAt:new Date().toISOString()});
     }
     if(url.pathname==='/rpe/probe'){
      const id=url.searchParams.get('activityId')||'';
