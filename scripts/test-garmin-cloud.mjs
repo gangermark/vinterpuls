@@ -57,6 +57,7 @@ class MemoryD1{
   function command(args){
    return {
     async all(){
+     if(sql.includes('SELECT garmin_id,rpe FROM activities WHERE garmin_id IN ('))return {results:args.filter(id=>db.activities.has(id)).map(id=>({garmin_id:id,rpe:db.activities.get(id).rpe??null}))};
      if(sql.includes('WHERE garmin_id IN ('))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
      if(sql.includes('AND (rpe_checked_at IS NULL OR rpe_checked_at<?)')){
       const [from,to,before,limit]=args;
@@ -146,6 +147,11 @@ assert.equal(historyResponse.status,200);
 const history=(await historyResponse.json()).activities;
 assert.equal(history.length,1);assert.equal(history[0].id,'101');
 assert.equal(history[0].perceivedExertion,8);
+const legacyResponse=await worker.fetch(request('/activities'),env);
+assert.equal(legacyResponse.status,200);
+const legacy=(await legacyResponse.json()).activities;
+assert.equal(legacy.find(a=>a.id==='101').perceivedExertion,8,'RPE ska följa med befintlig PWA-import');
+assert.equal(legacy.find(a=>a.id==='102').perceivedExertion,undefined,'Saknat RPE ska inte bli 0');
 const probe=await worker.fetch(request('/rpe/probe?activityId=101'),env);
 assert.equal(probe.status,200);
 assert.deepEqual(await probe.json(),{available:true,perceivedExertion:8});
@@ -168,7 +174,7 @@ worker.scheduled(null,env,{waitUntil:p=>{background=p}});await background;
 assert.equal(DB.activities.size,2);assert.equal(DB.syncs[1][4],0,'Samma Garmin-ID ska inte dupliceras');
 const syncResponse=await worker.fetch(request('/sync?startDate=2026-12-01&endDate=2026-12-15','POST'),env);
 assert.equal(syncResponse.status,200);assert.equal((await syncResponse.json()).newCount,0);
-assert.equal(garminCalls,3);
+assert.equal(garminCalls,4);
 assert.equal(detailCalls,3,'Två automatiska detaljhämtningar och en läsprobe; inga dubblettanrop');
 assert.equal(aiCalls,0,'AI är opt-in och får inte anropas som standard');
 const ai=await makeAiAnalysis({...env,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'},metrics,upstream);
