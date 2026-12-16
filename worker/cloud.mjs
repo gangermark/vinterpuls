@@ -49,6 +49,19 @@ export async function upsertActivities(db,activities,now=new Date().toISOString(
  }
  return {processed:activities.length,newCount:activities.filter(a=>!existing.has(a.id)).length,newIds:activities.filter(a=>!existing.has(a.id)).map(a=>a.id)};
 }
+/** Attach D1-verified RPE to the legacy latest-activities response, without raw details. */
+export async function attachStoredRpe(db,activities){
+ if(!db||!activities.length)return activities;
+ const lookup=new Map();
+ for(let offset=0;offset<activities.length;offset+=60){
+  const chunk=activities.slice(offset,offset+60);
+  const placeholders=chunk.map(()=>'?').join(',');
+  const rows=await db.prepare(`SELECT garmin_id,rpe FROM activities WHERE garmin_id IN (${placeholders})`)
+   .bind(...chunk.map(a=>a.id)).all();
+  for(const row of rows.results??[])if(typeof row.rpe==='number'&&Number.isFinite(row.rpe)&&row.rpe>=1&&row.rpe<=10)lookup.set(String(row.garmin_id),row.rpe);
+ }
+ return activities.map(a=>lookup.has(a.id)?{...a,perceivedExertion:lookup.get(a.id)}:a);
+}
 export async function listStoredActivities(db,limit=50){
  if(!db)throw Error('missing_database');
  const safeLimit=Math.max(1,Math.min(200,Number(limit)||50));
