@@ -2,7 +2,7 @@ import {useState} from 'react';
 type Period={runs:number;km:number;minutes:number;paceSecPerKm:number|null;averageHeartRate:number|null;heartRateCoverage:number;averageRpe?:number|null;rpeCoverage?:number;longRuns:number};
 type Analysis={recent:Period;previous:Period;range:{recentStart:string;previousStart:string;previousEnd?:string;end:string};volumeChangePercent:number|null;interpretation:string};
 type Report={id:number;createdAt:string;text:string;activityCount:number};
-type Result={metrics:Analysis;latestReport:Report|null;checkedAt:string};
+type Result={metrics:Analysis;recentRpe?:Array<{date:string;name:string;perceivedExertion:number}>;latestReport:Report|null;checkedAt:string};
 const storageKey='vinterpuls-garmin-connection';
 const pace=(seconds:number|null)=>seconds===null?'Saknas':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' min/km';
 const formatDate=(date:string)=>new Date(date+'T12:00:00Z').toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm',day:'numeric',month:'short',year:'numeric'});
@@ -50,6 +50,7 @@ export function CloudAnalysisPanel(){
     <div><small>Upplevd ansträngning (RPE), senaste perioden</small><strong>{typeof result.metrics.recent.averageRpe==='number'?result.metrics.recent.averageRpe.toLocaleString('sv-SE')+' / 10':'Saknas'}</strong><span>{result.metrics.recent.rpeCoverage??0} av {result.metrics.recent.runs} löppass med RPE från Garmin</span></div>
    </div>
    {result.metrics.volumeChangePercent!==null&&<p>Förändring i löpdistans: {result.metrics.volumeChangePercent.toLocaleString('sv-SE',{signDisplay:'exceptZero'})} %</p>}
+   {!!result.recentRpe?.length&&<details className="secondary-section"><summary>Visa RPE per löppass</summary><ul className="garmin-rpe-list">{result.recentRpe.map((run,i)=><li key={run.date+'-'+i}><span>{formatDate(run.date)} · {run.name}</span><strong>RPE {run.perceivedExertion.toLocaleString('sv-SE')} / 10</strong></li>)}</ul></details>}
    <p className="cloud-analysis-caution">{result.metrics.interpretation}</p>
    {result.latestReport&&<details className="secondary-section"><summary>Senaste AI-sammanfattningen · {new Date(result.latestReport.createdAt).toLocaleDateString('sv-SE')}</summary>
     <p className="cloud-report">{result.latestReport.text}</p>
