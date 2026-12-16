@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS activities (
   distance_km REAL,
   duration_minutes REAL NOT NULL,
   average_hr INTEGER,
+  rpe REAL CHECK (rpe IS NULL OR (rpe>=1 AND rpe<=10)),
+  rpe_checked_at TEXT,
   last_seen_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS activities_date_idx ON activities(activity_date DESC);
