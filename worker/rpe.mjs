@@ -17,7 +17,7 @@ export async function collectRpe(db,getDetails,{fromDate,untilDate,limit=4,reche
  const output={checked:0,found:0,missing:0,failed:0};
  for(const row of rows.results??[]){
   const id=String(row.garmin_id);
-  if(!/^[1-9]\\d{0,24}$/.test(id)){output.failed++;continue}
+  if(!/^[1-9]\d{0,24}$/.test(id)){output.failed++;continue}
   try{
    const detail=await getDetails(id);
    const rpe=parseGarminRpe(detail);
