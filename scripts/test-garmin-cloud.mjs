@@ -82,7 +82,7 @@ class MemoryD1{
      if(sql.startsWith('UPDATE activities SET rpe=COALESCE')){
       const [rpe,checkedAt,id]=args;
       const old=db.activities.get(id);
-      db.activities.set(id,{...old,rpe:rpe??old.rpe??null,rpe_checked_at:checkedAt});
+      if(old)db.activities.set(id,{...old,rpe:rpe??old.rpe??null,rpe_checked_at:checkedAt});
       return {success:true};
      }
      if(sql.startsWith('INSERT INTO sync_runs')){db.syncs.push(args);return {success:true}}
@@ -122,6 +122,7 @@ const upstream=async (url,options)=>{
   const id=url.split('/').at(-1);
   if(id==='101')return Response.json({summaryDTO:{directWorkoutRpe:80},sensitiveGPS:{latitude:57.5}});
   if(id==='102')return Response.json({summaryDTO:{directWorkoutRpe:null},sensitiveGPS:{longitude:12}});
+  if(id==='104')return Response.json({summaryDTO:{directWorkoutRpe:30},sensitiveGPS:{latitude:57.6}});
   return new Response('Not found',{status:404});
  }
  if(url.includes('api.openai.com')){aiCalls++;return Response.json({output:[{content:[{type:'output_text',text:'Löpvolymen är oförändrad. Jämför samma terräng och intensitet.'}]}]})}
@@ -175,7 +176,28 @@ assert.equal(DB.activities.size,2);assert.equal(DB.syncs[1][4],0,'Samma Garmin-I
 const syncResponse=await worker.fetch(request('/sync?startDate=2026-12-01&endDate=2026-12-15','POST'),env);
 assert.equal(syncResponse.status,200);assert.equal((await syncResponse.json()).newCount,0);
 assert.equal(garminCalls,4);
-assert.equal(detailCalls,3,'Två automatiska detaljhämtningar och en läsprobe; inga dubblettanrop');
+// A newly recorded activity may be visible in Garmin before the next 30-minute D1 sync.
+const beforeCount=DB.activities.size;
+const freshRpe=await worker.fetch(request('/rpe/activity?activityId=104'),env);
+assert.equal(freshRpe.status,200);
+assert.deepEqual(await freshRpe.json(),{perceivedExertion:3});
+assert.equal(DB.activities.size,beforeCount,'En ny Garmin-aktivitet får inte skrivas till D1 av ett RPE-uppslag');
+assert.equal((await worker.fetch(request('/rpe/activity?activityId=104','GET','wrong'),env)).status,401);
+assert.equal((await worker.fetch(request('/rpe/activity?activityId=bad'),env)).status,400);
+const missingRpe=await worker.fetch(request('/rpe/activity?activityId=102'),env);
+assert.equal(missingRpe.status,200);
+assert.deepEqual(await missingRpe.json(),{perceivedExertion:null});
+assert.equal(DB.activities.get('102').rpe,null);
+const prior=DB.activities.get('101');
+const existingRpe=await worker.fetch(request('/rpe/activity?activityId=101'),env);
+assert.equal(existingRpe.status,200);
+assert.deepEqual(await existingRpe.json(),{perceivedExertion:8});
+assert.equal(DB.activities.get('101').rpe,8);
+assert.equal(DB.activities.get('101').distance_km,prior.distance_km,'Distans får inte ändras');
+assert.equal(DB.activities.get('101').average_hr,prior.average_hr,'Puls får inte ändras');
+assert.equal(DB.activities.size,beforeCount);
+assert.equal(detailCalls,6,'Endast explicit begärda detaljanrop tillkommer');
+
 assert.equal(aiCalls,0,'AI är opt-in och får inte anropas som standard');
 const ai=await makeAiAnalysis({...env,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'},metrics,upstream);
 assert(ai?.includes('Löpvolymen'));assert.equal(aiCalls,1);
