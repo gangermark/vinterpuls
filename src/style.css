@@ -312,3 +312,6 @@ dialog:modal .close{min-width:44px;min-height:44px}
 .cloud-analysis-caution{font-size:var(--font-size-meta);line-height:1.65;color:var(--color-text-secondary)}
 .cloud-report{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
 @media(max-width:600px){.cloud-analysis{padding:16px}.cloud-analysis-grid{grid-template-columns:1fr}}
+
+/* Optional Garmin RPE activity list */
+.garmin-rpe-list{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.45rem}.garmin-rpe-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem 1rem;padding:.6rem 0;border-bottom:1px solid var(--border,rgba(255,255,255,.1))}.garmin-rpe-list li span{overflow-wrap:anywhere;min-width:0}.garmin-rpe-list li strong{white-space:nowrap}
