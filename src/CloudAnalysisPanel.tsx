@@ -1,5 +1,5 @@
 import {useState} from 'react';
-type Period={runs:number;km:number;minutes:number;paceSecPerKm:number|null;averageHeartRate:number|null;heartRateCoverage:number;longRuns:number};
+type Period={runs:number;km:number;minutes:number;paceSecPerKm:number|null;averageHeartRate:number|null;heartRateCoverage:number;averageRpe?:number|null;rpeCoverage?:number;longRuns:number};
 type Analysis={recent:Period;previous:Period;range:{recentStart:string;previousStart:string;previousEnd?:string;end:string};volumeChangePercent:number|null;interpretation:string};
 type Report={id:number;createdAt:string;text:string;activityCount:number};
 type Result={metrics:Analysis;latestReport:Report|null;checkedAt:string};
@@ -47,6 +47,7 @@ export function CloudAnalysisPanel(){
     <div><small>Föregående 4 veckorna</small><span>{formatDate(result.metrics.range.previousStart)} – {formatDate(previousEnd(result.metrics.range))}</span><strong>{result.metrics.previous.km.toLocaleString('sv-SE')} km</strong><span>{result.metrics.previous.runs} löppass</span><span>{minutes(result.metrics.previous.minutes)}</span></div>
     <div><small>Genomsnittsfart, senaste perioden</small><strong>{pace(result.metrics.recent.paceSecPerKm)}</strong><span>Beräknad från total löpdistans och tid</span></div>
     <div><small>Snittpuls, senaste perioden</small><strong>{result.metrics.recent.averageHeartRate??'–'}{result.metrics.recent.averageHeartRate?' bpm':''}</strong><span>{result.metrics.recent.heartRateCoverage} pass med pulsdata</span></div>
+    <div><small>Upplevd ansträngning (RPE), senaste perioden</small><strong>{typeof result.metrics.recent.averageRpe==='number'?result.metrics.recent.averageRpe.toLocaleString('sv-SE')+' / 10':'Saknas'}</strong><span>{result.metrics.recent.rpeCoverage??0} av {result.metrics.recent.runs} löppass med RPE från Garmin</span></div>
    </div>
    {result.metrics.volumeChangePercent!==null&&<p>Förändring i löpdistans: {result.metrics.volumeChangePercent.toLocaleString('sv-SE',{signDisplay:'exceptZero'})} %</p>}
    <p className="cloud-analysis-caution">{result.metrics.interpretation}</p>
