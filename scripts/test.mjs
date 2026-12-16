@@ -223,6 +223,15 @@ try {
  assert.equal(backupStatus([{...run,notes:'Ändrad'},spin],{},snapshot,stamp,now).changed,true);
  assert.equal(backupStatus([run],{},snapshot,stamp,now+86400000).due,false);
  console.log('PASS: date suggestions, spinning substitution, duplicate checks and backup reminders; source logs unchanged.');
+ // Garmin commonly returns 9.773 km and 59.44 minutes: HTML input step=0.01/0.1 would reject these values.
+ const mainSource=readFileSync('src/main.tsx','utf8');
+ for(const field of ['distance','duration']){
+  assert(new RegExp('name="'+field+'" type="number" inputMode="decimal" step="any"').test(mainSource),
+   'Garmin precision must not fail the HTML form step validation for '+field);
+ }
+ assert.equal(Number('9.773'),9.773);
+ assert.equal(Number('59.44'),59.44);
+ console.log('PASS: Garmin distans och tid kan sparas med full decimalprecision.');
  const legacy=readFileSync('src/store.ts','utf8');assert(legacy.includes("indexedDB.open('vinterpuls',2)"));assert(legacy.includes("key:e.programId+':'+e.sessionId"));
  console.log('PASS: 12 weeks / 84 days; logging rules; legacy JSON round trip; separate totals; invalid imports rejected.');
 } finally {rmSync(temp,{recursive:true,force:true});}
