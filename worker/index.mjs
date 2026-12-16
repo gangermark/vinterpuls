@@ -92,7 +92,7 @@ export function createWorker(upstream=fetch){
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600'}});
    const url=new URL(request.url);
    if(url.pathname==='/status'&&request.method==='GET')return reply({service:'vinterpuls-garmin',configured:!!env.GARMIN_API_KEY&&!!env.APP_ACCESS_TOKEN,historyEnabled:!!env.DB});
-   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
+   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
    if(!endpoint)return reply({error:'Not found'},404);
    if(!env.GARMIN_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<16)return reply({error:'Anslutningen är inte färdigkonfigurerad.'},503);
    const supplied=request.headers.get('Authorization')||'';
@@ -121,6 +121,19 @@ export function createWorker(upstream=fetch){
      const recentRpe=items.filter(a=>a.activityType==='running'&&a.date>=metrics.range.recentStart&&a.date<=metrics.range.end&&Number.isFinite(a.perceivedExertion)&&a.perceivedExertion>=1&&a.perceivedExertion<=10).slice(0,12)
      .map(a=>({date:a.date,name:a.name,perceivedExertion:a.perceivedExertion}));
     return reply({metrics,recentRpe,latestReport:report,checkedAt:new Date().toISOString()});
+    }
+    if(url.pathname==='/rpe/activity'){
+     const id=url.searchParams.get('activityId')||'';
+     if(!/^[1-9]\\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
+     // Explicit user request: bypass D1 freshness and read the activity from Garmin.
+     const value=parseGarminRpe(await garminDetail(env,id));
+     if(value!==null){
+      // A new activity may not yet be in D1 (next 30-minute cron); update only if present.
+      await env.DB.prepare('UPDATE activities SET rpe=COALESCE(rpe,?),rpe_checked_at=? WHERE garmin_id=?')
+       .bind(value,new Date().toISOString(),id).run();
+     }
+     // Never return or log raw Garmin details or a secret.
+     return reply({perceivedExertion:value});
     }
     if(url.pathname==='/rpe/probe'){
      const id=url.searchParams.get('activityId')||'';
