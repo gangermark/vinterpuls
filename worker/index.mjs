@@ -124,7 +124,7 @@ export function createWorker(upstream=fetch){
     }
     if(url.pathname==='/rpe/activity'){
      const id=url.searchParams.get('activityId')||'';
-     if(!/^[1-9]\\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
+     if(!/^[1-9]\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
      // Explicit user request: bypass D1 freshness and read the activity from Garmin.
      const value=parseGarminRpe(await garminDetail(env,id));
      if(value!==null){
