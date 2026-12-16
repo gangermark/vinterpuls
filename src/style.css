@@ -328,3 +328,6 @@ dialog:modal .close{min-width:44px;min-height:44px}
 .pass-analysis-run dd{margin:0;font-variant-numeric:tabular-nums}
 .pass-analysis li{overflow-wrap:anywhere}
 @media(max-width:600px){.pass-analysis-pair{grid-template-columns:1fr}}
+
+/* Long runs remain visible even when no safe comparison can be constructed. */
+.pass-analysis-remaining{margin-top:1.25rem}.pass-analysis-remaining-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem;margin-top:.75rem}.pass-analysis-remaining-grid .pass-analysis-run{min-width:0}
