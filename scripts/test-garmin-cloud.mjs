@@ -4,7 +4,15 @@ import {makeAiAnalysis} from '../worker/ai.mjs';
 import {parseD1List,generateConfig} from '../worker/prepare-cloud.mjs';
 import {splitDateRange} from '../worker/backfill.mjs';
 import {createWorker} from '../worker/index.mjs';
+import {parseGarminRpe,collectRpe} from '../worker/rpe.mjs';
 
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:80}}),8);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:75}}),7.5);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:0}}),null);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:null}}),null);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:'80'}}),null);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:250}}),null);
+assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:90},activityName:'private data'}),9);
 const testUuid='eae63845-9f48-4f4f-884a-e2bfd0399248';
 const list=parseD1List(JSON.stringify([{name:'another',uuid:'f7834740-6391-475c-b2d8-c47a79f54a67'},{name:'vinterpuls-training',uuid:testUuid}]));
 assert.equal(list.length,2);
@@ -49,10 +57,16 @@ class MemoryD1{
   function command(args){
    return {
     async all(){
-     if(sql.includes('SELECT garmin_id FROM activities'))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
+     if(sql.includes('WHERE garmin_id IN ('))return {results:args.filter(id=>db.activities.has(id)).map(garmin_id=>({garmin_id}))};
+     if(sql.includes('AND (rpe_checked_at IS NULL OR rpe_checked_at<?)')){
+      const [from,to,before,limit]=args;
+      const rows=[...db.activities.values()].filter(x=>x.activity_date>=from&&x.activity_date<=to&&(!x.rpe_checked_at||x.rpe_checked_at<before));
+      rows.sort((a,b)=>(!b.rpe_checked_at)-(!a.rpe_checked_at)||b.activity_date.localeCompare(a.activity_date));
+      return {results:rows.slice(0,limit).map(x=>({garmin_id:x.garmin_id}))};
+     }
      if(sql.includes('SELECT garmin_id AS id')){
       const limit=args.at(-1);
-      let rows=[...db.activities.values()].map(x=>({id:x.garmin_id,date:x.activity_date,activityType:x.activity_type,name:x.title,distanceKm:x.distance_km,durationMinutes:x.duration_minutes,averageHeartRate:x.average_hr}));
+      let rows=[...db.activities.values()].map(x=>({id:x.garmin_id,date:x.activity_date,activityType:x.activity_type,name:x.title,distanceKm:x.distance_km,durationMinutes:x.duration_minutes,averageHeartRate:x.average_hr,perceivedExertion:x.rpe??null}));
       if(sql.includes('WHERE activity_date>=?'))rows=rows.filter(x=>x.date>=args[0]);
       rows.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
       return {results:rows.slice(0,limit)};
@@ -62,13 +76,23 @@ class MemoryD1{
     async run(){
      if(sql.startsWith('INSERT INTO activities')){
       const [garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at]=args;
-      db.activities.set(garmin_id,{garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at});return {success:true};
+      db.activities.set(garmin_id,{...db.activities.get(garmin_id),garmin_id,activity_date,activity_type,title,distance_km,duration_minutes,average_hr,last_seen_at});return {success:true};
+     }
+     if(sql.startsWith('UPDATE activities SET rpe=COALESCE')){
+      const [rpe,checkedAt,id]=args;
+      const old=db.activities.get(id);
+      db.activities.set(id,{...old,rpe:rpe??old.rpe??null,rpe_checked_at:checkedAt});
+      return {success:true};
      }
      if(sql.startsWith('INSERT INTO sync_runs')){db.syncs.push(args);return {success:true}}
      if(sql.startsWith('INSERT OR IGNORE INTO analysis_reports')){db.reports.push(args);return {success:true}}
      throw Error('Unhandled INSERT '+sql);
     },
     async first(){
+     if(sql.startsWith('SELECT garmin_id FROM activities WHERE garmin_id=?')){
+      const row=db.activities.get(args[0]);
+      return row?{garmin_id:row.garmin_id}:null;
+     }
      if(sql.startsWith('SELECT id, created_at')){
       const latest=db.reports.at(-1);
       return latest?{id:db.reports.length,createdAt:latest[0],text:latest[3],activityCount:latest[2]}:null;
@@ -88,10 +112,17 @@ const examples=[
  {activityId:103,activityName:'Styrka',startTimeLocal:'2026-12-12 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
 ];
 const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
-let garminCalls=0,aiCalls=0;
+let garminCalls=0,detailCalls=0,aiCalls=0;
 const upstream=async (url,options)=>{
  if(url.includes('personal-api-key/token'))return new Response(jwt);
  if(url.includes('activitylist-service/activities/search/activities')){garminCalls++;assert.equal(options.headers.Authorization,'Bearer '+jwt);return Response.json(examples)}
+ if(url.includes('/activity-service/activity/')){
+  detailCalls++;
+  const id=url.split('/').at(-1);
+  if(id==='101')return Response.json({summaryDTO:{directWorkoutRpe:80},sensitiveGPS:{latitude:57.5}});
+  if(id==='102')return Response.json({summaryDTO:{directWorkoutRpe:null},sensitiveGPS:{longitude:12}});
+  return new Response('Not found',{status:404});
+ }
  if(url.includes('api.openai.com')){aiCalls++;return Response.json({output:[{content:[{type:'output_text',text:'Löpvolymen är oförändrad. Jämför samma terräng och intensitet.'}]}]})}
  throw Error('Unknown URL '+url);
 };
@@ -106,20 +137,36 @@ assert.equal((await worker.fetch(request('/sync?startDate=2050-01-01&endDate=205
 let background;worker.scheduled(null,env,{waitUntil:p=>{background=p}});await background;
 assert.equal(DB.activities.size,2,'Endast löpning/spinning lagras');
 assert.equal(DB.syncs.length,1);assert.equal(DB.syncs[0][4],2);
+assert.equal(DB.activities.get('101').rpe,8,'RPE ska konverteras från 80 till 8');
+assert.equal(DB.activities.get('102').rpe,null,'Saknat RPE ska förbli null');
+assert(!JSON.stringify([...DB.activities.values()]).includes('sensitiveGPS'),'Garmin-detaljer ska aldrig lagras');
 assert(!JSON.stringify([...DB.activities.values()]).includes('startLatitude'),'GPS ska inte lagras');
 const historyResponse=await worker.fetch(request('/history?limit=1'),env);
 assert.equal(historyResponse.status,200);
 const history=(await historyResponse.json()).activities;
 assert.equal(history.length,1);assert.equal(history[0].id,'101');
+assert.equal(history[0].perceivedExertion,8);
+const probe=await worker.fetch(request('/rpe/probe?activityId=101'),env);
+assert.equal(probe.status,200);
+assert.deepEqual(await probe.json(),{available:true,perceivedExertion:8});
+assert.equal((await worker.fetch(request('/rpe/probe?activityId=101','GET','wrong'),env)).status,401);
+assert.equal((await worker.fetch(request('/rpe/probe?activityId=999'),env)).status,404);
+const manual=await worker.fetch(request('/rpe/backfill?startDate=2026-01-01&endDate=2026-12-15&limit=5','POST'),env);
+assert.equal(manual.status,200);
+assert.equal((await manual.json()).checked,0,'Nyss kontrollerade pass ska inte hämtas igen omedelbart');
 const analyticsResponse=await worker.fetch(request('/analytics'),env);
 assert.equal(analyticsResponse.status,200);
 const analytics=await analyticsResponse.json();
 assert.equal(analytics.metrics.recent.runs,1);assert.equal(analytics.latestReport,null);
+assert.equal(analytics.metrics.recent.averageRpe,8);
+assert.equal(analytics.metrics.recent.rpeCoverage,1);
+assert.equal(analytics.metrics.previous.averageRpe,null);
 worker.scheduled(null,env,{waitUntil:p=>{background=p}});await background;
 assert.equal(DB.activities.size,2);assert.equal(DB.syncs[1][4],0,'Samma Garmin-ID ska inte dupliceras');
 const syncResponse=await worker.fetch(request('/sync?startDate=2026-12-01&endDate=2026-12-15','POST'),env);
 assert.equal(syncResponse.status,200);assert.equal((await syncResponse.json()).newCount,0);
 assert.equal(garminCalls,3);
+assert.equal(detailCalls,3,'Två automatiska detaljhämtningar och en läsprobe; inga dubblettanrop');
 assert.equal(aiCalls,0,'AI är opt-in och får inte anropas som standard');
 const ai=await makeAiAnalysis({...env,AI_ANALYSIS_ENABLED:'true',OPENAI_API_KEY:'test-openai-key',OPENAI_MODEL:'test-model'},metrics,upstream);
 assert(ai?.includes('Löpvolymen'));assert.equal(aiCalls,1);
