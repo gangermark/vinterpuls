@@ -315,3 +315,16 @@ dialog:modal .close{min-width:44px;min-height:44px}
 
 /* Optional Garmin RPE activity list */
 .garmin-rpe-list{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.45rem}.garmin-rpe-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem 1rem;padding:.6rem 0;border-bottom:1px solid var(--border,rgba(255,255,255,.1))}.garmin-rpe-list li span{overflow-wrap:anywhere;min-width:0}.garmin-rpe-list li strong{white-space:nowrap}
+
+.pass-analysis-category{display:grid;gap:6px;max-width:22rem;margin-block:16px}
+.pass-analysis-category select{width:100%;padding:8px;color:var(--color-text);background:var(--color-raised);border:1px solid var(--color-border);border-radius:var(--radius-control)}
+.pass-analysis-comparison{border-top:1px solid var(--color-border);padding-block:12px}
+.pass-analysis-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pass-analysis-run{background:var(--color-raised);border-radius:var(--radius-card);padding:12px;overflow-wrap:anywhere}
+.pass-analysis-run h4,.pass-analysis-run p{margin:0 0 8px}
+.pass-analysis-run small{display:block;color:var(--color-text-secondary)}
+.pass-analysis-run dl{margin:0 0 8px}
+.pass-analysis-run dl div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin-block:4px}
+.pass-analysis-run dd{margin:0;font-variant-numeric:tabular-nums}
+.pass-analysis li{overflow-wrap:anywhere}
+@media(max-width:600px){.pass-analysis-pair{grid-template-columns:1fr}}

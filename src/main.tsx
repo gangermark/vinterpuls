@@ -11,6 +11,7 @@ import {summarizeWeek,entriesBetween,performedDate} from './summary';
 import {DeviceStatus} from './DeviceStatus';
 import {GarminPanel} from './GarminPanel';
 import {CloudAnalysisPanel} from './CloudAnalysisPanel';
+import {PassAnalysisPanel} from './PassAnalysisPanel';
 import {scheduledSessions,validateSchedule,validDate,validateFridayDistances} from './schedule';
 import {nextTrainingSession,programWeekStatus,displayedWeekRange} from './uxPhase1';
 import {parseRoute,routeFor,recentWeekIndices,phaseProgress,type View} from './uxPhase4';
@@ -180,7 +181,7 @@ return <div className="app"><aside><a className="brand" href="#" onClick={e=>{e.
  </section><p className="muted">Veckorna följer faktiskt träningsdatum. {logs.filter(e=>performedDate(e,all)<program.startDate||performedDate(e,all)>future.endDate).length} pass utanför programperioden ingår i totalsummorna ovan.</p><section className="chart"><h2>Registrerad träningstid per vecka</h2><p className="muted">Registrerad tid för löpning och spinning. Senaste sex programveckorna visas först.</p>
 <div className="table-scroll" tabIndex={0} role="region" aria-label="Veckovis registrerad träningshistorik"><table><thead><tr><th scope="col">Programvecka</th><th scope="col">Löpning</th><th scope="col">Spinning</th><th scope="col">Totalt</th></tr></thead><tbody>{displayedWeekIndices.map(i=>{const p=allWeeks[i];const t=summarizeWeek(logs.filter(e=>entriesBetween([e],all,weekStart(p),weekEnd(p)).length>0));return <tr key={p.week}><th scope="row">V{p.week} · {phaseProgress(i,allWeeks.length).name}</th><td>{t.runningMinutes.toLocaleString('sv-SE')} min</td><td>{t.spinningMinutes.toLocaleString('sv-SE')} min</td><td>{t.totalMinutes.toLocaleString('sv-SE')} min</td></tr>})}</tbody></table></div>
 <button type="button" className="secondary-button history-toggle" aria-expanded={showAllWeeks} onClick={()=>setShowAllWeeks(old=>!old)}>{showAllWeeks?'Visa senaste sex programveckorna':'Visa alla '+allWeeks.length+' programveckor'}</button>
-</section><CloudAnalysisPanel/></>}
+</section><PassAnalysisPanel sessions={planned} entries={logs}/><CloudAnalysisPanel/></>}
 {view==='log'&&<>
  <section className="log-history" aria-labelledby="history-title">
   <h2 id="history-title">Senaste registrerade pass</h2>
