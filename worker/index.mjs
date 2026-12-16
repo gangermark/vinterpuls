@@ -29,7 +29,7 @@ export function createWorker(upstream=fetch){
   return data;
  }
  async function garminDetail(env,id){
-  if(!/^[1-9]\\d{0,24}$/.test(String(id)))throw Error('invalid_activity');
+  if(!/^[1-9]\d{0,24}$/.test(String(id)))throw Error('invalid_activity');
   let access=await token(env);
   const path=HOST+'/activity-service/activity/'+id;
   const request=()=>upstream(path,{headers:{Authorization:'Bearer '+access,Accept:'application/json'},signal:AbortSignal.timeout(15000)});
@@ -122,7 +122,7 @@ export function createWorker(upstream=fetch){
     }
     if(url.pathname==='/rpe/probe'){
      const id=url.searchParams.get('activityId')||'';
-     if(!/^[1-9]\\d{0,24}$/.test(id))return reply({error:'Ange ett giltigt activityId.'},400);
+     if(!/^[1-9]\d{0,24}$/.test(id))return reply({error:'Ange ett giltigt activityId.'},400);
      const existing=await env.DB.prepare('SELECT garmin_id FROM activities WHERE garmin_id=?').bind(id).first();
      if(!existing)return reply({error:'Aktiviteten finns inte i träningsarkivet.'},404);
      const rpe=parseGarminRpe(await garminDetail(env,id));
