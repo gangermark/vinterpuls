@@ -1,5 +1,5 @@
 import {normalizeActivities} from './activities.mjs';
-import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport} from './cloud.mjs';
+import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport,attachStoredRpe} from './cloud.mjs';
 import {makeAiAnalysis} from './ai.mjs';
 import {collectRpe,parseGarminRpe} from './rpe.mjs';
 const HOST='https://personal.connectapi.garmin.com';
@@ -106,7 +106,7 @@ export function createWorker(upstream=fetch){
      const endDate=now.toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
      const since=new Date(now.getTime()-30*DAY).toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
      const {activities,truncated}=await getGarmin(env,{startDate:since,endDate,maxPages:5});
-     return reply({activities,fromDate:since,untilDate:endDate,truncated,checkedAt:new Date().toISOString()});
+     return reply({activities:await attachStoredRpe(env.DB,activities),fromDate:since,untilDate:endDate,truncated,checkedAt:new Date().toISOString()});
     }
     if(!env.DB)return reply({error:'Molndatabasen är ännu inte konfigurerad.'},503);
     if(url.pathname==='/history'){
