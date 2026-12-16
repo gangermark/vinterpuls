@@ -55,8 +55,18 @@ try {
  const competing=matchRuns([...sample,makeRun('103','2026-12-20')],moves,[]);
  assert.equal(competing.filter(x=>x.run.id!=='101'&&x.confidence==='uncertain').length,2);
  const ambiguous=matchRuns([sample[1]],[...moves,{...moves[1],id:'alternative'}],[]);
- assert.equal(ambiguous[0].profile.category,'unknown');
+ assert.equal(ambiguous[0].profile.category,'long'); // Kandidat, inte en säker jämförelse.
  assert.equal(ambiguous[0].confidence,'uncertain');
+ const manualLong={sessionId:long2.id,programId,completed:true,activityType:'running',performedDate:'2026-12-20',distanceKm:12};
+ const withManual=matchRuns(sample,moves,[manualLong]);
+ assert.equal(withManual.find(x=>x.run.id==='102')?.confidence,'suggested','Långpass ska matchas trots manuell logg utan totaltid');
+ assert.equal(withManual.find(x=>x.run.id==='102')?.plan?.id,long2.id);
+ assert.equal(matchRuns(sample,moves,[{...manualLong,distanceKm:17}]).find(x=>x.run.id==='102')?.confidence,'uncertain','Felaktig lokal distans får inte koppla ihop två pass');
+ const oldLong=matchRuns([{...makeRun('104','2026-06-08',14),name:'Morgonlöpning'}],moves,[]);
+ assert.equal(oldLong[0].profile.category,'long','Historiskt omatchat långpass ska synas som kandidat');
+ assert.equal(oldLong[0].confidence,'uncertain');
+ assert(!comparable(oldLong[0],matched[1]),'Osäkert långpass får inte jämföras automatiskt');
+ assert.equal(matchRuns([{...makeRun('105','2026-06-08',14),name:'Tröskelintervaller'}],moves,[])[0].profile.category,'intervals','Lång distans får inte övertrumfa känd intervalltyp');
  const explicitLog={sessionId:long2.id,programId,completed:true,activityType:'running',garminActivityId:'102'};
  assert.equal(matchRuns(sample,base,[explicitLog])[0].confidence,'explicit');
  assert.equal(explicitLog.garminActivityId,'102');

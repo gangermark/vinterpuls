@@ -61,6 +61,8 @@ export function PassAnalysisPanel({sessions,entries}:Props){
   const previous=selected.slice(index+1).find(item=>comparable(current,item));
   return previous?[{current,previous}]:[];
  }).slice(0,3);
+ const comparedIds=new Set(comparisons.flatMap(({current,previous})=>[current.run.id,previous.run.id]));
+ const unpaired=selected.filter(item=>!comparedIds.has(item.run.id));
  const uncertain=selected.filter(item=>item.confidence==='uncertain');
  async function load(){
   const connection=readConnection();
@@ -95,9 +97,16 @@ export function PassAnalysisPanel({sessions,entries}:Props){
     </select>
    </label>
    {limited&&<p className="muted">Analysen omfattar arkivets 200 senaste aktiviteter.</p>}
-   {comparisons.length===0&&<p role="status">För få jämförbara pass i kategorin.</p>}
+   {category==='long'&&<p className="muted">{selected.length} långpass eller möjliga långpass hittade i Garmin-arkivet. Endast säkert matchade pass används för jämförelser.</p>}
+   {comparisons.length===0&&<p role="status">Inga tillräckligt jämförbara pass hittades. Befintliga pass visas nedan när de kan identifieras, även om matchningen är osäker.</p>}
    {comparisons.map(({current,previous})=><Comparison key={current.run.id} current={current} previous={previous}/>)}
-   {uncertain.length>0&&<details className="secondary-section">
+   {category==='long'&&unpaired.length>0&&<section aria-label="Övriga långpass" className="pass-analysis-remaining">
+    <h3>Övriga långpass och kandidater ({unpaired.length})</h3>
+    <p className="muted">Dessa pass finns i Garmin-arkivet men saknar en tillräckligt säker jämförelse. Ett pass på minst 10 km kan vara en långpasskandidat, inte automatiskt ett planerat långpass.</p>
+    <div className="pass-analysis-remaining-grid">{unpaired.slice(0,12).map(item=><RunDetails key={item.run.id} item={item} label={item.confidence==='uncertain'?'Möjligt långpass':'Långpass utan jämförelse'}/>)}</div>
+    {unpaired.length>12&&<p className="muted">Visar de 12 senaste av {unpaired.length} pass utan jämförelse.</p>}
+   </section>}
+   {uncertain.length>0&&category!=='long'&&<details className="secondary-section">
     <summary>Osäkra eller omatchade pass ({uncertain.length})</summary>
     <ul>{uncertain.map(item=><li key={item.run.id}>{date(item.run.date)} · {item.run.name}. {item.reason}</li>)}</ul>
    </details>}
