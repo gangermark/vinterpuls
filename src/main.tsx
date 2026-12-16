@@ -10,6 +10,7 @@ import './style.css';
 import {summarizeWeek,entriesBetween,performedDate} from './summary';
 import {DeviceStatus} from './DeviceStatus';
 import {GarminPanel} from './GarminPanel';
+import {fetchGarminRpe} from './garminRpe';
 import {CloudAnalysisPanel} from './CloudAnalysisPanel';
 import {PassAnalysisPanel} from './PassAnalysisPanel';
 import {scheduledSessions,validateSchedule,validDate,validateFridayDistances} from './schedule';
@@ -29,6 +30,9 @@ const dateLabel=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('sv-SE',{
 const Icon=({type,size=24,category}:{type:string;size?:number;category?:SessionCategory})=>{const kind=category??(type==='running'?'easy':type==='spinning'?'spinning':type==='rest'?'rest':'strength');return kind==='quality'?<Zap size={size}/>:kind==='long'?<Mountain size={size}/>:kind==='strength'?<Dumbbell size={size}/>:kind==='recovery'?<Leaf size={size}/>:kind==='rest'?<Moon size={size}/>:kind==='spinning'?<Bike size={size}/>:<Footprints size={size}/>;};
 function App(){const[pendingEntry,setPendingEntry]=useState<Entry|null>(null);const[backupCopy,setBackupCopy]=useState(()=>{try{return localStorage.getItem('vinterpuls-backup-snapshot')||''}catch{return ''}});const formRef=useRef<HTMLFormElement>(null);
 const passDialogRef=useRef<HTMLDialogElement>(null);
+const [editRpeBusy,setEditRpeBusy]=useState(false);
+const [editRpeMessage,setEditRpeMessage]=useState('');
+const editRpeRequest=useRef(0);
 const passTrigger=useRef<HTMLElement|null>(null);
 const backupRef=useRef<HTMLDetailsElement>(null);
 const [showBackup,setShowBackup]=useState(false);const today=localDate();const current=allWeeks.findIndex(w=>today>=weekStart(w)&&today<=weekEnd(w));
@@ -69,7 +73,27 @@ async function importGarmin(entry:Entry){if(entries.some(e=>e.programId===progra
 async function remove(s:Session){try{await writeEntries([],s.id);setEntries(old=>old.filter(e=>!(e.programId===programId&&e.sessionId===s.id)));setSelected(null)}catch{setError('Ändringen kunde inte sparas.')}}
 function move(s:Session){moveTriggerRef.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setMoveError('');setMoving(s);setMoveDate(schedule[s.id]??s.date)}
 async function saveMove(date:string){if(!moving||!validDate(date)){setMoveError('Välj ett giltigt kalenderdatum.');return}try{await writeSchedule({[moving.id]:date});setSchedule(old=>({...old,[moving.id]:date}));setMoving(null);setNotice('Passets planerade datum är ändrat. Registrerad träning behåller sitt träningsdatum.')}catch{setMoveError('Datumet kunde inte sparas. Kontrollera lagringen och försök igen.')}}
-function open(s:Session){s={...s,date:schedule[s.id]??s.date};if(s.loggingMode==='none'||s.type==='runningStrength')return;setFormError('');setActivity(getLog(s)?.activityType==='spinning'?'spinning':'running');setPerformed(getLog(s)?.performedDate??(getLog(s)?all.find(x=>x.id===s.id)!.date:today));passTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(s)}
+async function retrieveSavedRpe(s:Session){
+ const current=entries.find(e=>e.programId===programId&&e.sessionId===s.id);
+ if(!current?.garminActivityId)return;
+ const requestId=++editRpeRequest.current;
+ setEditRpeBusy(true);setEditRpeMessage('');
+ try{
+  const value=await fetchGarminRpe(current.garminActivityId);
+  if(editRpeRequest.current!==requestId||!formRef.current)return;
+  if(value===null){setEditRpeMessage('Garmin Connect saknar fortfarande RPE för passet.');return}
+  const effort=formRef.current.elements.namedItem('effort');
+  if(!(effort instanceof HTMLInputElement))throw Error('Kunde inte hitta RPE-fältet.');
+  if(effort.value.trim()){
+   setEditRpeMessage('RPE-fältet innehåller redan ett värde. Det har inte skrivits över.');
+   return;
+  }
+  effort.value=String(value);
+  setEditRpeMessage('RPE '+value+'/10 hämtat. Tryck Spara genomfört pass för att behålla det.');
+ }catch(e){if(editRpeRequest.current===requestId)setEditRpeMessage(e instanceof Error?e.message:'RPE gick inte att hämta.');}
+ finally{if(editRpeRequest.current===requestId)setEditRpeBusy(false)}
+}
+function open(s:Session){editRpeRequest.current++;setEditRpeBusy(false);setEditRpeMessage('');s={...s,date:schedule[s.id]??s.date};if(s.loggingMode==='none'||s.type==='runningStrength')return;setFormError('');setActivity(getLog(s)?.activityType==='spinning'?'spinning':'running');setPerformed(getLog(s)?.performedDate??(getLog(s)?all.find(x=>x.id===s.id)!.date:today));passTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(s)}
 // Native showModal ger riktig modal fokusisolering, tangentbordsnavigering och Escape.
 useEffect(()=>{
  const dialog=passDialogRef.current;
@@ -219,7 +243,10 @@ return <div className="app"><aside><a className="brand" href="#" onClick={e=>{e.
  const details=(e.target as HTMLElement).closest('details.extra-fields');
  if(details instanceof HTMLDetailsElement)details.open=true;
  setFormError((e.target as HTMLInputElement).name==='distance'?'Ange din faktiskt genomförda löpdistans.':'Fyll i giltig träningstid och eventuella övriga fält.');
- }} key={selected.id+activity} onSubmit={e=>{e.preventDefault();if(!validDate(performed)||performed>today){setFormError('Välj ett giltigt träningsdatum som inte ligger i framtiden.');return}setFormError('');const f=new FormData(e.currentTarget);void save({sessionId:selected.id,programId,completed:true,performedDate:performed,...(getLog(selected)?.garminActivityId?{garminActivityId:getLog(selected)!.garminActivityId}:{}),activityType:activity,...(activity==='running'?{distanceKm:Number(f.get('distance'))}:{}),durationMinutes:Number(f.get('duration')),...(f.get('heart')?{averageHeartRate:Number(f.get('heart'))}:{}),...(f.get('effort')?{perceivedExertion:Number(f.get('effort'))}:{}),notes:String(f.get('notes')||'')})}}><div className="formgrid">{activity==='running'&&<label>Genomförd löpdistans (km)<input name="distance" type="number" inputMode="decimal" step="any" min="0.01" max="1000" required defaultValue={getLog(selected)?.activityType==='running'?getLog(selected)?.distanceKm:undefined} placeholder={`Planerat ca ${selected.plannedDistanceKm}`}/></label>}<label>Registrerad träningstid (min)<input name="duration" type="number" inputMode="decimal" step="any" min="0.1" max="10000" required defaultValue={getLog(selected)?.activityType===activity?getLog(selected)?.durationMinutes:undefined} placeholder="Genomförd tid"/></label></div><details className="extra-fields"><summary>Fler uppgifter och TCX-import</summary><div className="formgrid"><label>Snittpuls <span>valfritt</span><input name="heart" type="number" inputMode="numeric" min="1" max="250" defaultValue={getLog(selected)?.averageHeartRate}/></label><label>Ansträngning 1–10 <span>valfritt</span><input name="effort" type="number" inputMode="numeric" min="1" max="10" defaultValue={getLog(selected)?.perceivedExertion}/></label></div><label>Anteckning <span>valfritt</span><textarea name="notes" maxLength={4000} rows={2} defaultValue={getLog(selected)?.notes}/></label>{activity==='running'&&<TcxImport date={selected.date} onApply={summary=>{const form=formRef.current;if(!form)return;for(const [name,value]of Object.entries({distance:summary.distanceKm,duration:summary.durationMinutes,heart:summary.averageHeartRate??''})){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value=String(value)}}}/>}</details>{formError&&<p className="inline-error" role="alert">{formError}</p>}{(!performed||performed>today)&&<p className="inline-hint">Träningsdatumet måste vara idag eller tidigare.</p>}<button className="primary wide" disabled={!ready||!performed||performed>today}><Check size={18}/> Spara genomfört pass</button></form></>:<button className="primary wide" disabled={!ready||!performed||performed>today} onClick={()=>save({sessionId:selected.id,programId,completed:true,performedDate:performed,activityType:'runningStrength'})}><Check size={18}/> Markera som genomfört</button>}{getLog(selected)&&<button className="remove" onClick={()=>remove(selected)}>Ta bort registreringen</button>}</details></dialog></div>}
+ }} key={selected.id+activity} onSubmit={e=>{e.preventDefault();if(!validDate(performed)||performed>today){setFormError('Välj ett giltigt träningsdatum som inte ligger i framtiden.');return}setFormError('');const f=new FormData(e.currentTarget);void save({sessionId:selected.id,programId,completed:true,performedDate:performed,...(getLog(selected)?.garminActivityId?{garminActivityId:getLog(selected)!.garminActivityId}:{}),activityType:activity,...(activity==='running'?{distanceKm:Number(f.get('distance'))}:{}),durationMinutes:Number(f.get('duration')),...(f.get('heart')?{averageHeartRate:Number(f.get('heart'))}:{}),...(f.get('effort')?{perceivedExertion:Number(f.get('effort'))}:{}),notes:String(f.get('notes')||'')})}}><div className="formgrid">{activity==='running'&&<label>Genomförd löpdistans (km)<input name="distance" type="number" inputMode="decimal" step="any" min="0.01" max="1000" required defaultValue={getLog(selected)?.activityType==='running'?getLog(selected)?.distanceKm:undefined} placeholder={`Planerat ca ${selected.plannedDistanceKm}`}/></label>}<label>Registrerad träningstid (min)<input name="duration" type="number" inputMode="decimal" step="any" min="0.1" max="10000" required defaultValue={getLog(selected)?.activityType===activity?getLog(selected)?.durationMinutes:undefined} placeholder="Genomförd tid"/></label></div><details className="extra-fields"><summary>Fler uppgifter och TCX-import</summary><div className="formgrid"><label>Snittpuls <span>valfritt</span><input name="heart" type="number" inputMode="numeric" min="1" max="250" defaultValue={getLog(selected)?.averageHeartRate}/></label><label>Ansträngning 1–10 <span>valfritt</span><input name="effort" type="number" inputMode="decimal" step="0.5" min="1" max="10" defaultValue={getLog(selected)?.perceivedExertion}/></label></div>
+{getLog(selected)?.garminActivityId&&getLog(selected)?.perceivedExertion===undefined&&
+ <div className="rpe-restore"><button type="button" disabled={editRpeBusy} onClick={()=>void retrieveSavedRpe(selected)}>{editRpeBusy?'Hämtar RPE…':'Hämta RPE från Garmin'}</button>
+ <p role="status" className="muted">{editRpeMessage}</p></div>}<label>Anteckning <span>valfritt</span><textarea name="notes" maxLength={4000} rows={2} defaultValue={getLog(selected)?.notes}/></label>{activity==='running'&&<TcxImport date={selected.date} onApply={summary=>{const form=formRef.current;if(!form)return;for(const [name,value]of Object.entries({distance:summary.distanceKm,duration:summary.durationMinutes,heart:summary.averageHeartRate??''})){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value=String(value)}}}/>}</details>{formError&&<p className="inline-error" role="alert">{formError}</p>}{(!performed||performed>today)&&<p className="inline-hint">Träningsdatumet måste vara idag eller tidigare.</p>}<button className="primary wide" disabled={!ready||!performed||performed>today}><Check size={18}/> Spara genomfört pass</button></form></>:<button className="primary wide" disabled={!ready||!performed||performed>today} onClick={()=>save({sessionId:selected.id,programId,completed:true,performedDate:performed,activityType:'runningStrength'})}><Check size={18}/> Markera som genomfört</button>}{getLog(selected)&&<button className="remove" onClick={()=>remove(selected)}>Ta bort registreringen</button>}</details></dialog></div>}
 </div>}
 function SessionInstructions({session}:{session:Session}){
  const hill=session.hillIntervals;
