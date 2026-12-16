@@ -1,5 +1,5 @@
 import {sessionCategory} from './designSystem';
-import {possibleDuplicates,suggestSessions} from './trainingAssist';
+import {suggestSessions} from './trainingAssist';
 import type {Entry} from './store';
 
 export const passCategories={
@@ -80,10 +80,13 @@ export function classifyPlan(plan:Plan):Profile{
 
 function uncertainProfile(run:ArchiveRun):Profile{
  const name=run.name.toLowerCase();
- const category=/backintervall|intervall/.test(name)?'intervals':/tröskel/.test(name)?'threshold'
+ // These are candidates, not verified planned long runs; do not compare until matched.
+ const qualityOrRace=/intervall|tröskel|backe|tempo|fartlek|test|tävling|lopp|race|halvmaratonfart|hm-fart/.test(name);
+ const category=/kontrolltest|tävling|göteborgsvarvet|kungsbackaloppet|race/.test(name)?'race'
+  :/backintervall|intervall/.test(name)?'intervals':/tröskel/.test(name)?'threshold'
   :/halvmaratonfart|hm-fart/.test(name)?'halfMarathon':/långpass/.test(name)?'long'
   :/återhämtning/.test(name)?'recovery':/lugn distans/.test(name)?'easy'
-  :/kontrolltest|tävling|göteborgsvarvet|kungsbackaloppet/.test(name)?'race':'unknown';
+  :run.distanceKm>=10&&!qualityOrRace?'long':'unknown';
  return {category,structure:'',interval:['intervals','threshold','halfMarathon'].includes(category),mixed:false};
 }
 
@@ -101,12 +104,16 @@ export function matchRuns(runs:ArchiveRun[],sessions:Plan[],entries:Entry[]):Ana
  const claimCounts=new Map<string,number>();
  const manual=entries.filter(e=>!e.garminActivityId&&e.activityType==='running');
  const manualSessions=new Set(manual.map(e=>e.sessionId));
+ const compatibleManual=(run:ArchiveRun,plan:Plan)=>manual.some(e=>
+  e.sessionId===plan.id&&(e.performedDate??plan.date)===run.date&&
+  (e.distanceKm===undefined||Math.abs(e.distanceKm-run.distanceKm)<=Math.max(.5,e.distanceKm*.15))&&
+  (e.durationMinutes===undefined||Math.abs(e.durationMinutes-run.durationMinutes)<=Math.max(4,e.durationMinutes*.15))
+ );
  for(const run of unique){
   if(linked.has(run.id))continue;
-  const matchingManual=new Set(possibleDuplicates(run,manual,plans).map(e=>e.sessionId));
   const options=suggestSessions(run,plans,[]).filter(({session,days})=>{
    const distance=session.plannedDistanceKm;
-   return days<=1&&!claimed.has(session.id)&&(!manualSessions.has(session.id)||matchingManual.has(session.id))&&
+   return days<=1&&!claimed.has(session.id)&&(!manualSessions.has(session.id)||compatibleManual(run,session))&&
     typeof distance==='number'&&distance>0&&Math.abs(run.distanceKm-distance)/distance<=(days===0?.25:.15);
   });
   const closest=options.filter(option=>option.days===options[0]?.days).map(option=>option.session);
@@ -125,7 +132,11 @@ export function matchRuns(runs:ArchiveRun[],sessions:Plan[],entries:Entry[]):Ana
    const plan=options[0];
    return {run,plan,profile:classifyPlan(plan),confidence:'suggested',reason:'Planförslag utifrån datum och distans, inklusive flyttade pass.'};
   }
-  return {run,profile:uncertainProfile(run),confidence:'uncertain',reason:explicit||options.length?'Planmatchningen är tvetydig.':'Ingen tillräckligt säker planmatchning.'};
+  const profile=uncertainProfile(run);
+  const reason=explicit||options.length?'Planmatchningen är tvetydig.'
+   :profile.category==='long'?'Möjligt långpass utifrån Garmin-distansen eller namnet. Inte verifierat mot träningsplanen.'
+   :'Ingen tillräckligt säker planmatchning.';
+  return {run,profile,confidence:'uncertain',reason};
  }).sort((a,b)=>b.run.date.localeCompare(a.run.date)||b.run.id.localeCompare(a.run.id));
 }
 
