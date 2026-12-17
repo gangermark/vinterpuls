@@ -10,11 +10,23 @@ const msgDef=(local,globalNo,fields)=>[
  ...fields.flatMap(([n,size,type])=>[n,size,type])
 ];
 const msg=(local,data)=>[local,...data];
-function buildSyntheticFit(){
+function buildSyntheticFit({withStepIndex=true,enhancedSpeed=true}={}){
+ const lapFields=[
+  ...(withStepIndex?[[71,2,132]]:[]), // wkt_step_index
+  [15,1,2], // avg_heart_rate
+  enhancedSpeed?[110,4,134]:[13,2,132], // enhanced_avg_speed OR avg_speed
+  [19,2,132], // avg_power; must not be interpreted as workout step index
+ ];
+ const lap=(step,hr,speed,power)=>[
+  ...(withStepIndex?le16(step):[]),
+  hr,
+  ...(enhancedSpeed?le32(speed):le16(speed)),
+  ...le16(power)
+ ];
  const body=new Uint8Array([
-  ...msgDef(0,19,[[19,2,132],[15,1,2],[13,2,132]]),
-  ...msg(0,[0,0,156,100,0]),
-  ...msg(0,[1,0,142,95,0]),
+  ...msgDef(0,19,lapFields),
+  ...msg(0,lap(0,156,2450,270)),
+  ...msg(0,lap(1,142,2200,240)),
   ...msgDef(1,20,[[3,1,2],[6,2,132],[4,1,2],[7,2,132],[5,4,134]]),
   ...msg(1,[166,100,0,89,250,0,10,0,0,0]),
   ...msg(1,[168,102,0,90,255,255,20,0,0,0]),
@@ -51,10 +63,17 @@ const fit=buildSyntheticFit();
 const coverage=summarizeFitMessages(fit);
 assert.deepEqual(coverage,{
  format:'FIT',laps:2,records:2,workoutSteps:1,sessions:1,
- lapsWithStepIndex:2,lapsWithHeartRate:2,lapsWithSpeed:2,
+ lapsWithStepIndex:2,lapsWithHeartRate:2,lapsWithSpeed:2,lapsWithPower:2,
  recordChannels:{heartRate:2,speed:2,cadence:2,power:1,distance:2},
  hasDetailedRecords:true,hasWorkoutLinkedLaps:true
 });
+// Regression: avg_power (field 19) cannot falsely claim wkt_step_index (field 71).
+const unlinked=summarizeFitMessages(buildSyntheticFit({withStepIndex:false,enhancedSpeed:false}));
+assert.equal(unlinked.lapsWithStepIndex,0);
+assert.equal(unlinked.lapsWithPower,2);
+assert.equal(unlinked.hasWorkoutLinkedLaps,false);
+assert.equal(unlinked.lapsWithSpeed,2,'Legacy avg_speed field 13 must still be detected');
+assert.equal(coverage.lapsWithSpeed,2,'Enhanced speed field 110 must be detected');
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit)),coverage);
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit,true)),coverage);
 await assert.rejects(()=>summarizeGarminFitDownload(new Uint8Array([1,2,3])),/fit_probe_zip_size/);
