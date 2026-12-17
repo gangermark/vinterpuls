@@ -12,14 +12,16 @@ const msgDef=(local,globalNo,fields)=>[
 const msg=(local,data)=>[local,...data];
 function buildSyntheticFit(){
  const body=new Uint8Array([
-  ...msgDef(0,19,[[19,2,132],[15,1,2],[13,2,132]]),
-  ...msg(0,[0,0,156,100,0]),
-  ...msg(0,[1,0,142,95,0]),
-  ...msgDef(1,20,[[3,1,2],[6,2,132],[4,1,2],[7,2,132],[5,4,134]]),
-  ...msg(1,[166,100,0,89,250,0,10,0,0,0]),
-  ...msg(1,[168,102,0,90,255,255,20,0,0,0]),
-  ...msgDef(2,27,[[0,2,132]]),
-  ...msg(2,[1,0]),
+  ...msgDef(0,19,[[19,2,132],[71,2,132],[15,1,2],[110,4,134],[23,1,0],[8,4,134],[9,4,134]]),
+  ...[
+   [0,2],[1,5],[2,4],[3,3],[4,0],[5,5],[6,5],[7,4],[65535,0]
+  ].flatMap(([index,intensity])=>msg(0,[...le16(9),...le16(index),156,...le32(3000),intensity,...le32(120000),...le32(36000)])),
+  ...msgDef(1,20,[[253,4,134],[3,1,2],[6,2,132],[4,1,2],[7,2,132],[5,4,134]]),
+  ...msg(1,[...le32(1000),166,100,0,89,250,0,10,0,0,0]),
+  ...msg(0x80|0x20|9,[168,102,0,90,255,255,20,0,0,0]),
+  ...msgDef(2,27,[[254,2,132],[1,1,0],[7,1,0]]),
+  ...[[0,0,2],[1,0,5],[2,0,4],[3,0,3],[4,0,0],[5,6,5],[6,0,5],[6,0,4],[7,0,5]]
+   .flatMap(([index,duration,intensity])=>msg(2,[...le16(index),duration,intensity])),
   ...msgDef(3,18,[[0,2,132]]),
   ...msg(3,[1,0])
  ]);
@@ -50,8 +52,9 @@ function buildZip(fit,compressed=false){
 const fit=buildSyntheticFit();
 const coverage=summarizeFitMessages(fit);
 assert.deepEqual(coverage,{
- format:'FIT',laps:2,records:2,workoutSteps:1,sessions:1,
- lapsWithStepIndex:2,lapsWithHeartRate:2,lapsWithSpeed:2,
+ format:'FIT',laps:9,records:2,workoutSteps:9,sessions:1,
+ lapsWithStepIndex:8,lapsWithHeartRate:9,lapsWithSpeed:9,lapsWithPaceFromDistanceAndTime:9,
+ lapRoles:{work:1,rest:1,warmup:1,cooldown:1,unknown:5},
  recordChannels:{heartRate:2,speed:2,cadence:2,power:1,distance:2},
  hasDetailedRecords:true,hasWorkoutLinkedLaps:true
 });
@@ -101,7 +104,8 @@ const body=await resp.json();
 assert.equal(body.available,true);
 assert.equal(body.downloadHttpStatus,200);
 assert.equal(body.records,2);
-assert.equal(body.workoutSteps,1);
+assert.equal(body.workoutSteps,9);
+assert.deepEqual(body.lapRoles,coverage.lapRoles);
 assert.equal(body.hasWorkoutLinkedLaps,true);
 assert.equal(downloadCalls,1);
 assert.equal(dbWrites,0);

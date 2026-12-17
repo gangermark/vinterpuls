@@ -92,6 +92,10 @@ export async function extractFitFromZip(buffer){
 }
 
 /** FIT protocol scan: definition-aware message counts and field coverage ONLY. */
+// Garmin FIT Profile: lap.wkt_step_index links to workout_step.message_index.
+const lapRoles=new Map([[1,'rest'],[2,'warmup'],[3,'cooldown'],[4,'rest'],[5,'work']]);
+const stepIndex=value=>value!==null&&(value&0x7000)===0?value&0x0fff:null;
+
 export function summarizeFitMessages(buffer){
  const fit=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
  if(fit.length<14||fit.length>MAX_FIT)invalid('fit_size');
@@ -103,9 +107,12 @@ export function summarizeFitMessages(buffer){
  const end=headerSize+bodySize;
  if(end+2>fit.length||bodySize>MAX_FIT)invalid('fit_body_size');
  const definitions=Array(16).fill(null);
+ const workoutSteps=new Map(), lapSteps=[];
  const output={
   format:'FIT',laps:0,records:0,workoutSteps:0,sessions:0,
   lapsWithStepIndex:0,lapsWithHeartRate:0,lapsWithSpeed:0,
+  lapsWithPaceFromDistanceAndTime:0,
+  lapRoles:{work:0,rest:0,warmup:0,cooldown:0,unknown:0},
   recordChannels:{heartRate:0,speed:0,cadence:0,power:0,distance:0},
   hasDetailedRecords:false,hasWorkoutLinkedLaps:false
  };
@@ -129,7 +136,7 @@ export function summarizeFitMessages(buffer){
     const fields=[];let size=0;
     for(let i=0;i<numberOfFields;i++){
      const fieldNumber=fit[pos],fieldSize=fit[pos+1];
-     fields.push({number:fieldNumber,size:fieldSize,offset:size});
+     fields.push({number:fieldNumber,size:fieldSize,offset:size,type:fit[pos+2]});
      size+=fieldSize;pos+=3;
     }
     if(header&hasDeveloperFields){
@@ -139,27 +146,47 @@ export function summarizeFitMessages(buffer){
      for(let i=0;i<count;i++){size+=fit[pos+1];pos+=3}
     }
     if(size>65536)invalid('fit_definition');
-    definitions[slot]={message,size,fields};
+    definitions[slot]={message,size,fields,bigEndian};
     continue;
    }
   }
   const def=definitions[slot];
   if(!def)invalid('fit_undefined_message');
-  checked(fit,pos,def.size);
-  if(pos+def.size>end)invalid('fit_record_truncated');
+  // The compressed header replaces the first timestamp field in the payload.
+  const compressed=Boolean(header&compressedTime);
+  const timestamp=def.fields[0];
+  if(compressed&&(timestamp?.number!==253||timestamp.size!==4||timestamp.type!==134))
+   invalid('fit_compressed_timestamp');
+  const omitted=compressed?4:0;
+  const payloadSize=def.size-omitted;
+  checked(fit,pos,payloadSize);
+  if(pos+payloadSize>end)invalid('fit_record_truncated');
   const fieldPresent=n=>{
    const field=def.fields.find(f=>f.number===n);
-   if(!field||field.size===0)return false;
-   const data=fit.subarray(pos+field.offset,pos+field.offset+field.size);
+   if(!field||field.size===0||field.offset<omitted)return false;
+   const offset=pos+field.offset-omitted;
+   const data=fit.subarray(offset,offset+field.size);
    // All-0xff is the most common invalid sentinel; this is only an
    // availability check, NOT a calibrated FIT value decoder.
    return data.some(v=>v!==0xff);
   };
+  const unsigned=(number,type,size)=>{
+   const field=def.fields.find(f=>f.number===number);
+   if(field?.type!==type||field.size!==size||field.offset<omitted)return null;
+   const offset=pos+field.offset-omitted;
+   const raw=size===4?dv.getUint32(offset,!def.bigEndian)
+    :size===2?dv.getUint16(offset,!def.bigEndian):fit[offset];
+   return raw===2**(size*8)-1?null:raw;
+  };
   if(def.message===19){
    output.laps++;
-   if(fieldPresent(19))output.lapsWithStepIndex++;
-   if(fieldPresent(15))output.lapsWithHeartRate++;
-   if(fieldPresent(13))output.lapsWithSpeed++;
+   const index=stepIndex(unsigned(71,132,2));
+   if(index!==null)output.lapsWithStepIndex++;
+   const intensity=unsigned(23,0,1);
+   lapSteps.push({index,intensity});
+   if(unsigned(15,2,1)>0)output.lapsWithHeartRate++;
+   if(unsigned(110,134,4)>0||unsigned(13,132,2)>0)output.lapsWithSpeed++;
+   if(unsigned(8,134,4)>0&&unsigned(9,134,4)>0)output.lapsWithPaceFromDistanceAndTime++;
   }else if(def.message===20){
    output.records++;
    if(fieldPresent(3))output.recordChannels.heartRate++;
@@ -167,12 +194,26 @@ export function summarizeFitMessages(buffer){
    if(fieldPresent(4))output.recordChannels.cadence++;
    if(fieldPresent(7))output.recordChannels.power++;
    if(fieldPresent(5))output.recordChannels.distance++;
-  }else if(def.message===27)output.workoutSteps++;
+  }else if(def.message===27){
+   output.workoutSteps++;
+   const index=stepIndex(unsigned(254,132,2));
+   const duration=unsigned(1,0,1);
+   const role=lapRoles.get(unsigned(7,0,1));
+   // Repetition steps are workout controls, not measured work or recovery.
+   const usable=duration!==null&&(duration<=5||(duration>=14&&duration<=16)||(duration>=19&&duration<=26)||duration===29||duration===31);
+   if(index!==null)workoutSteps.set(index,workoutSteps.has(index)?null:usable?role??null:null);
+  }
   else if(def.message===18)output.sessions++;
-  pos+=def.size;
+  pos+=payloadSize;
  }
  output.hasDetailedRecords=output.records>0;
- output.hasWorkoutLinkedLaps=output.lapsWithStepIndex>0&&output.workoutSteps>0;
+ for(const {index,intensity} of lapSteps){
+  const step=workoutSteps.get(index);
+  const measured=lapRoles.get(intensity);
+  const agrees=intensity===null||intensity===0||measured===step;
+  output.lapRoles[step&&agrees?step:'unknown']++;
+ }
+ output.hasWorkoutLinkedLaps=lapSteps.some(({index})=>workoutSteps.has(index)&&workoutSteps.get(index)!==null);
  return output;
 }
 export async function summarizeGarminFitDownload(data){
