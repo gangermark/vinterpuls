@@ -16,8 +16,8 @@ function buildSyntheticFit(){
   ...msg(0,[0,0,156,100,0]),
   ...msg(0,[1,0,142,95,0]),
   ...msgDef(1,20,[[3,1,2],[6,2,132],[4,1,2],[7,2,132],[5,4,134]]),
-  ...msg(1,[166,100,0,89,250,0,10,0,0]),
-  ...msg(1,[168,102,0,90,255,255,20,0,0]),
+  ...msg(1,[166,100,0,89,250,0,10,0,0,0]),
+  ...msg(1,[168,102,0,90,255,255,20,0,0,0]),
   ...msgDef(2,27,[[0,2,132]]),
   ...msg(2,[1,0]),
   ...msgDef(3,18,[[0,2,132]]),
@@ -58,7 +58,7 @@ assert.deepEqual(coverage,{
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit)),coverage);
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit,true)),coverage);
 await assert.rejects(()=>summarizeGarminFitDownload(new Uint8Array([1,2,3])),/fit_probe_zip_size/);
-assert.throws(()=>summarizeFitMessages(new Uint8Array(30)),/fit_probe_fit_magic/);
+assert.throws(()=>summarizeFitMessages(new Uint8Array(30)),/fit_probe_fit_header/);
 assert(!JSON.stringify(coverage).includes('private'));
 const id='25370901842';
 const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
