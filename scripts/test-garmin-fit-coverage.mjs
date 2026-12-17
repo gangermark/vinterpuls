@@ -10,12 +10,12 @@ const msgDef=(local,globalNo,fields)=>[
  ...fields.flatMap(([n,size,type])=>[n,size,type])
 ];
 const msg=(local,data)=>[local,...data];
-function buildSyntheticFit(){
+function buildSyntheticFit({withStepIndex=true,enhancedSpeed=true}={}){
  const body=new Uint8Array([
-  ...msgDef(0,19,[[19,2,132],[71,2,132],[15,1,2],[110,4,134],[23,1,0],[8,4,134],[9,4,134]]),
+  ...msgDef(0,19,[[19,2,132],...(withStepIndex?[[71,2,132]]:[]),[15,1,2],enhancedSpeed?[110,4,134]:[13,2,132],[23,1,0],[8,4,134],[9,4,134]]),
   ...[
    [0,2],[1,5],[2,4],[3,3],[4,0],[5,5],[6,5],[7,4],[65535,0]
-  ].flatMap(([index,intensity])=>msg(0,[...le16(9),...le16(index),156,...le32(3000),intensity,...le32(120000),...le32(36000)])),
+  ].flatMap(([index,intensity])=>msg(0,[...le16(9),...(withStepIndex?le16(index):[]),156,...(enhancedSpeed?le32(3000):le16(3000)),intensity,...le32(120000),...le32(36000)])),
   ...msgDef(1,20,[[253,4,134],[3,1,2],[6,2,132],[4,1,2],[7,2,132],[5,4,134]]),
   ...msg(1,[...le32(1000),166,100,0,89,250,0,10,0,0,0]),
   ...msg(0x80|0x20|9,[168,102,0,90,255,255,20,0,0,0]),
@@ -53,11 +53,17 @@ const fit=buildSyntheticFit();
 const coverage=summarizeFitMessages(fit);
 assert.deepEqual(coverage,{
  format:'FIT',laps:9,records:2,workoutSteps:9,sessions:1,
- lapsWithStepIndex:8,lapsWithHeartRate:9,lapsWithSpeed:9,lapsWithPaceFromDistanceAndTime:9,
+ lapsWithStepIndex:8,lapsWithHeartRate:9,lapsWithSpeed:9,lapsWithPower:9,lapsWithPaceFromDistanceAndTime:9,
  lapRoles:{work:1,rest:1,warmup:1,cooldown:1,unknown:5},
  recordChannels:{heartRate:2,speed:2,cadence:2,power:1,distance:2},
  hasDetailedRecords:true,hasWorkoutLinkedLaps:true
 });
+const unlinked=summarizeFitMessages(buildSyntheticFit({withStepIndex:false,enhancedSpeed:false}));
+assert.equal(unlinked.lapsWithStepIndex,0,'Lap power is not a workout step index');
+assert.equal(unlinked.lapsWithPower,9);
+assert.equal(unlinked.lapsWithSpeed,9,'Legacy lap speed remains supported');
+assert.equal(unlinked.hasWorkoutLinkedLaps,false);
+assert.equal(unlinked.lapRoles.unknown,9);
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit)),coverage);
 assert.deepEqual(await summarizeGarminFitDownload(buildZip(fit,true)),coverage);
 await assert.rejects(()=>summarizeGarminFitDownload(new Uint8Array([1,2,3])),/fit_probe_zip_size/);

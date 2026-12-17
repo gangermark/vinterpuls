@@ -110,7 +110,7 @@ export function summarizeFitMessages(buffer){
  const workoutSteps=new Map(), lapSteps=[];
  const output={
   format:'FIT',laps:0,records:0,workoutSteps:0,sessions:0,
-  lapsWithStepIndex:0,lapsWithHeartRate:0,lapsWithSpeed:0,
+  lapsWithStepIndex:0,lapsWithHeartRate:0,lapsWithSpeed:0,lapsWithPower:0,
   lapsWithPaceFromDistanceAndTime:0,
   lapRoles:{work:0,rest:0,warmup:0,cooldown:0,unknown:0},
   recordChannels:{heartRate:0,speed:0,cadence:0,power:0,distance:0},
@@ -184,6 +184,7 @@ export function summarizeFitMessages(buffer){
    if(index!==null)output.lapsWithStepIndex++;
    const intensity=unsigned(23,0,1);
    lapSteps.push({index,intensity});
+   if(unsigned(19,132,2)!==null)output.lapsWithPower++;
    if(unsigned(15,2,1)>0)output.lapsWithHeartRate++;
    if(unsigned(110,134,4)>0||unsigned(13,132,2)>0)output.lapsWithSpeed++;
    if(unsigned(8,134,4)>0&&unsigned(9,134,4)>0)output.lapsWithPaceFromDistanceAndTime++;
