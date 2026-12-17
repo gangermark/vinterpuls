@@ -48,11 +48,39 @@ assert.equal(noLinks.summary.oklassificerade,1);
 assert.ok(noLinks.limitations.some(x=>x.includes('wktStepIndex')));
 
 // Pace must use elapsed *timer* time, not elapsed time including pauses.
-const fallback=analyseDecodedFit({lapMesgs:[{intensity:'active',enhancedAvgSpeed:4,avgHeartRate:150,
+const fallback=analyseDecodedFit({lapMesgs:[{intensity:'interval',enhancedAvgSpeed:4,avgHeartRate:150,
   totalElapsedTime:500}]});
 assert.equal(fallback.segments[0].paceSecondsPerKm,250);
 assert.equal(fallback.segments[0].paceSource,'fit_medel_fart');
 assert.equal(fallback.segments[0].classificationSource,'fit_lap_intensity');
+
+// Ordinary 'active' laps do not prove a work interval took place.
+const ordinaryLongRun=analyseDecodedFit({lapMesgs:[{intensity:'active',totalDistance:1000,totalTimerTime:300,avgHeartRate:150}],recordMesgs:[]});
+assert.equal(ordinaryLongRun.summary.arbete,0);
+assert.equal(ordinaryLongRun.summary.oklassificerade,1);
+assert.equal(ordinaryLongRun.segments[0].phase,'oklassificerad');
+
+// No order-based workout index assumptions.
+const missingIndex=analyseDecodedFit({workoutStepMesgs:[{intensity:'rest'}],
+  lapMesgs:[{wktStepIndex:0,totalDistance:200,totalTimerTime:90}]});
+assert.equal(missingIndex.coverage.varvMedStegkoppling,0);
+assert.equal(missingIndex.summary.oklassificerade,1);
+assert.ok(missingIndex.limitations.some(x=>x.includes('messageIndex')));
+
+// Explicit but conflicting fields are displayed as unknown.
+const conflict=analyseDecodedFit({workoutStepMesgs:[{messageIndex:1,intensity:'active'}],
+  lapMesgs:[{wktStepIndex:1,intensity:'rest',totalDistance:500,totalTimerTime:150}]});
+assert.equal(conflict.segments[0].phase,'oklassificerad');
+assert.equal(conflict.segments[0].classificationSource,'motstridiga_fit_falt');
+assert.ok(conflict.limitations.some(x=>x.includes('motstridiga')));
+
+// Work pace is aggregated by timer/dist, rather than a lap-unweighted mean.
+const differentLengths=analyseDecodedFit({workoutStepMesgs:[{messageIndex:1,intensity:'interval'}],
+  lapMesgs:[{wktStepIndex:1,totalTimerTime:300,totalDistance:1000,avgHeartRate:120},
+    {wktStepIndex:1,totalTimerTime:100,totalDistance:250,avgHeartRate:160}]});
+assert.equal(differentLengths.summary.arbeteSnittTempoSekPerKm,320);
+assert.equal(differentLengths.summary.arbeteTempoKalla,'summerad_timer_distans');
+assert.equal(differentLengths.summary.arbeteSnittPuls,130);
 
 // Unknown workout index does not cause a made-up step mapping.
 const unknownStep=analyseDecodedFit({workoutStepMesgs:[{messageIndex:0,intensity:'active'}],
