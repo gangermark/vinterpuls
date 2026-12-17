@@ -2,6 +2,7 @@ import {normalizeActivities} from './activities.mjs';
 import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport,attachStoredRpe} from './cloud.mjs';
 import {makeAiAnalysis} from './ai.mjs';
 import {collectRpe,parseGarminRpe} from './rpe.mjs';
+import {coverGarminPayloads} from './garmin-coverage.mjs';
 const HOST='https://personal.connectapi.garmin.com';
 const DAY=86400000;
 export function createWorker(upstream=fetch){
@@ -40,6 +41,46 @@ export function createWorker(upstream=fetch){
   const data=await r.json();
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('garmin_fetch');
   return data;
+ }
+ /**
+  * Research only. Uses the Worker-bound Personal API credential,
+  * never sends identifiers, workout content or raw metrics to the browser.
+  * Called only after enabled flag, APP_ACCESS_TOKEN auth and D1 existence check.
+  */
+ async function garminCoverage(env,id){
+  const paths={
+   activity:'/activity-service/activity/'+id,
+   laps:'/activity-service/activity/'+id+'/laps',
+   splits:'/activity-service/activity/'+id+'/splits',
+   series:'/activity-service/activity/'+id+'/details?maxChartSize=2000&maxPolylineSize=0',
+   workouts:'/activity-service/activity/'+id+'/workouts',
+  };
+  const lookup=async path=>{
+   let access=await token(env);
+   const request=()=>upstream(HOST+path,{
+    headers:{Authorization:'Bearer '+access,Accept:'application/json'},
+    signal:AbortSignal.timeout(15000)
+   });
+   let response=await request();
+   if(response.status===401){access=await token(env,true);response=await request();}
+   if(response.status!==200)return {status:response.status,data:null};
+   const length=Number(response.headers.get('Content-Length'));
+   if(Number.isFinite(length)&&length>8000000)return {status:413,data:null};
+   if(!String(response.headers.get('Content-Type')??'').toLowerCase().includes('json'))return {status:response.status,data:null};
+   // Limit read even when the server omits Content-Length.
+   const body=await response.text();
+   if(body.length>8000000)return {status:413,data:null};
+   try{return {status:response.status,data:JSON.parse(body)}}
+   catch{return {status:response.status,data:null}}
+  };
+  const payloads={};
+  // Sequential requests reduce transient Garmin rate pressure.
+  for(const [kind,path] of Object.entries(paths)){
+   try{payloads[kind]=await lookup(path)}
+   catch{payloads[kind]={status:0,data:null}}
+   if(payloads[kind].status===429)break;
+  }
+  return coverGarminPayloads(payloads);
  }
  async function getGarmin(env,range){
   return loadGarminSummaries((start,limit,from,to)=>garminPage(env,start,limit,from,to),range);
@@ -92,7 +133,7 @@ export function createWorker(upstream=fetch){
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600'}});
    const url=new URL(request.url);
    if(url.pathname==='/status'&&request.method==='GET')return reply({service:'vinterpuls-garmin',configured:!!env.GARMIN_API_KEY&&!!env.APP_ACCESS_TOKEN,historyEnabled:!!env.DB});
-   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
+   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/research/garmin-coverage'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
    if(!endpoint)return reply({error:'Not found'},404);
    if(!env.GARMIN_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<16)return reply({error:'Anslutningen är inte färdigkonfigurerad.'},503);
    const supplied=request.headers.get('Authorization')||'';
@@ -134,6 +175,16 @@ export function createWorker(upstream=fetch){
      }
      // Never return or log raw Garmin details or a secret.
      return reply({perceivedExertion:value});
+    }
+    if(url.pathname==='/research/garmin-coverage'){
+     // Disabled by default and intended for a short, explicit research window only.
+     if(env.GARMIN_DETAIL_PROBE_ENABLED!=='true')return reply({error:'Not found'},404);
+     const id=url.searchParams.get('activityId')??'';
+     if(!/^[1-9]\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
+     const found=await env.DB.prepare('SELECT garmin_id FROM activities WHERE garmin_id=?').bind(id).first();
+     if(!found)return reply({error:'Aktiviteten finns inte i träningsarkivet.'},404);
+     // No D1 writes, no OpenAI calls, no identifying data in the returned report.
+     return reply(await garminCoverage(env,id));
     }
     if(url.pathname==='/rpe/probe'){
      const id=url.searchParams.get('activityId')||'';
