@@ -105,7 +105,7 @@ export function summarizeFitMessages(buffer){
  const definitions=Array(16).fill(null);
  const output={
   format:'FIT',laps:0,records:0,workoutSteps:0,sessions:0,
-  lapsWithStepIndex:0,lapsWithHeartRate:0,lapsWithSpeed:0,
+  lapsWithStepIndex:0,lapsWithHeartRate:0,lapsWithSpeed:0,lapsWithPower:0,
   recordChannels:{heartRate:0,speed:0,cadence:0,power:0,distance:0},
   hasDetailedRecords:false,hasWorkoutLinkedLaps:false
  };
@@ -157,9 +157,12 @@ export function summarizeFitMessages(buffer){
   };
   if(def.message===19){
    output.laps++;
-   if(fieldPresent(19))output.lapsWithStepIndex++;
+   // FIT Lap field 71 = wkt_step_index; field 19 = avg_power.
+   if(fieldPresent(71))output.lapsWithStepIndex++;
+   if(fieldPresent(19))output.lapsWithPower++;
    if(fieldPresent(15))output.lapsWithHeartRate++;
-   if(fieldPresent(13))output.lapsWithSpeed++;
+   // Newer devices may record enhanced_avg_speed (110) instead of avg_speed (13).
+   if(fieldPresent(13)||fieldPresent(110))output.lapsWithSpeed++;
   }else if(def.message===20){
    output.records++;
    if(fieldPresent(3))output.recordChannels.heartRate++;
