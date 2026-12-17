@@ -120,3 +120,20 @@ for(const value of [id,'private_AcTiViTy','synthetic-secret','1234567890123456-t
  assert(!exposed.includes(value),'Output must exclude private data: '+value);
 }
 console.log('PASS: bounded FIT ZIP download (stored+deflate), FIT message coverage, read-only authorized worker endpoint, disabled-by-default and no raw data disclosure.');
+
+const {verifyFitWindow}=await import('./verify-fit-window.mjs');
+const output=[];
+let requests=0;
+await verifyFitWindow({mode:'passes',token:'synthetic-pass-test-code',ids:['101','102'],
+ pause:async ms=>assert.equal(ms,4000),emit:item=>output.push(item),fetcher:async()=>{
+  if(requests++===0)return new Response(null,{status:400});
+  return Response.json({downloadHttpStatus:200,available:true,...coverage,private:'must-not-print'});
+ }});
+assert.equal(requests,3);
+assert.equal(output[1].lapRoles.work,1);
+assert(!JSON.stringify(output).includes('must-not-print'));
+await assert.rejects(()=>verifyFitWindow({mode:'passes',token:'synthetic-pass-test-code',ids:['101','102'],
+ emit:()=>{},fetcher:async()=>new Response(null,{status:404})}),/Oväntad status/);
+await verifyFitWindow({mode:'closed',token:'synthetic-pass-test-code',emit:()=>{},
+ fetcher:async()=>new Response(null,{status:404})});
+console.log('PASS: FIT-testklientens 400/404-grindar, anonymisering och paus.');
