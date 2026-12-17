@@ -2,6 +2,7 @@ import {normalizeActivities} from './activities.mjs';
 import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport,attachStoredRpe} from './cloud.mjs';
 import {makeAiAnalysis} from './ai.mjs';
 import {collectRpe,parseGarminRpe} from './rpe.mjs';
+import {summarizeGarminFitDownload} from './fit-coverage.mjs';
 const HOST='https://personal.connectapi.garmin.com';
 const DAY=86400000;
 export function createWorker(upstream=fetch){
@@ -40,6 +41,43 @@ export function createWorker(upstream=fetch){
   const data=await r.json();
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('garmin_fetch');
   return data;
+ }
+ /**
+  * Temporary read-only research route, disabled by default.
+  * Downloads a Garmin ZIP into bounded memory and returns only aggregate
+  * FIT message/metric counts. No FIT bytes, GPS, names, IDs or secrets leave.
+  */
+ async function garminFitCoverage(env,id){
+  const url=HOST+'/download-service/files/activity/'+id;
+  let access=await token(env);
+  const request=()=>upstream(url,{headers:{
+   Authorization:'Bearer '+access,Accept:'*/*'
+  },signal:AbortSignal.timeout(20000)});
+  let response=await request();
+  if(response.status===401){access=await token(env,true);response=await request();}
+  if(response.status!==200)return {downloadHttpStatus:response.status,available:false};
+  const maxBytes=8*1024*1024;
+  const contentLength=Number(response.headers.get('Content-Length'));
+  if(Number.isFinite(contentLength)&&contentLength>maxBytes)return {downloadHttpStatus:200,available:false,reason:'oversized'};
+  if(!response.body)return {downloadHttpStatus:200,available:false,reason:'empty'};
+  const reader=response.body.getReader();
+  const parts=[];let total=0;
+  try{
+   while(true){
+    const chunk=await reader.read();
+    if(chunk.done)break;
+    total+=chunk.value.byteLength;
+    if(total>maxBytes){await reader.cancel();return {downloadHttpStatus:200,available:false,reason:'oversized'}}
+    parts.push(chunk.value);
+   }
+  }finally{reader.releaseLock()}
+  const bytes=new Uint8Array(total);let at=0;
+  for(const part of parts){bytes.set(part,at);at+=part.byteLength}
+  try{
+   return {downloadHttpStatus:200,available:true,...await summarizeGarminFitDownload(bytes)};
+  }catch{
+   return {downloadHttpStatus:200,available:false,reason:'unsupported_or_invalid_fit'};
+  }
  }
  async function getGarmin(env,range){
   return loadGarminSummaries((start,limit,from,to)=>garminPage(env,start,limit,from,to),range);
@@ -92,7 +130,7 @@ export function createWorker(upstream=fetch){
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600'}});
    const url=new URL(request.url);
    if(url.pathname==='/status'&&request.method==='GET')return reply({service:'vinterpuls-garmin',configured:!!env.GARMIN_API_KEY&&!!env.APP_ACCESS_TOKEN,historyEnabled:!!env.DB});
-   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
+   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/research/fit-coverage'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
    if(!endpoint)return reply({error:'Not found'},404);
    if(!env.GARMIN_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<16)return reply({error:'Anslutningen är inte färdigkonfigurerad.'},503);
    const supplied=request.headers.get('Authorization')||'';
@@ -134,6 +172,14 @@ export function createWorker(upstream=fetch){
      }
      // Never return or log raw Garmin details or a secret.
      return reply({perceivedExertion:value});
+    }
+    if(url.pathname==='/research/fit-coverage'){
+     if(env.FIT_PROBE_ENABLED!=='true')return reply({error:'Not found'},404);
+     const id=url.searchParams.get('activityId')??'';
+     if(!/^[1-9]\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
+     const known=await env.DB.prepare('SELECT garmin_id FROM activities WHERE garmin_id=?').bind(id).first();
+     if(!known)return reply({error:'Aktiviteten finns inte i träningsarkivet.'},404);
+     return reply(await garminFitCoverage(env,id));
     }
     if(url.pathname==='/rpe/probe'){
      const id=url.searchParams.get('activityId')||'';
