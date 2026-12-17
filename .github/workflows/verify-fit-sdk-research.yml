@@ -1,0 +1,25 @@
+name: Verify Passanalys FIT SDK (research only)
+on:
+  push:
+    branches:
+      - research/passanalys-1-1-fit-sdk-segments
+permissions:
+  contents: read
+jobs:
+  verify-fit-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install official Garmin SDK into an isolated runner directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/fit-sdk-lab"
+          npm install --prefix "$RUNNER_TEMP/fit-sdk-lab" --ignore-scripts --no-save --no-audit --no-fund @garmin/fitsdk@21.223.0
+      - name: Run deterministic core tests
+        run: node scripts/test-passanalys-fit-core.mjs
+      - name: Run real SDK tests on synthetic FIT files (no Garmin access)
+        run: |
+          FIT_SDK_MODULE="$RUNNER_TEMP/fit-sdk-lab/node_modules/@garmin/fitsdk/src/index.js" node scripts/test-passanalys-fit-sdk-integration.mjs
