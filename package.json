@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build && node scripts/offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node scripts/test.mjs && node scripts/test-garmin.mjs && node scripts/test-garmin-cloud.mjs && node scripts/test-garmin-fit-coverage.mjs"
+    "test": "node scripts/test.mjs && node scripts/test-garmin.mjs && node scripts/test-garmin-cloud.mjs && node scripts/test-garmin-fit-coverage.mjs && node scripts/test-passanalys-fit-core.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
