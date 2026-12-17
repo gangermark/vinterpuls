@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { analyseDecodedFit, phaseFromIntensity } from '../worker/passanalys-fit-core.mjs';
 import { analyseFitBytesWithSdk } from '../worker/passanalys-fit-sdk.mjs';
+import { researchCoverageOnly } from '../worker/passanalys-fit-research.mjs';
 
 const lap=(intensity, i, speed=2.7)=>({wktStepIndex:i, intensity,
   totalDistance:1000, totalTimerTime:360, enhancedAvgSpeed:speed, avgHeartRate:140+i,
@@ -35,6 +36,15 @@ assert.equal(measured.segments[0].paceSource,'fit_timer_distans');
 assert.equal(measured.coverage.kanaler.fart,2);
 assert.ok(!JSON.stringify(measured).includes('position'));
 assert.ok(!JSON.stringify(measured).includes('2026-01-01'));
+
+// The future research response exposes counts only, never per-lap values.
+const redacted=researchCoverageOnly({...measured, activityId:'PRIVATE-ID', token:'PRIVATE-TOKEN',
+  segments:[{positionLat:123456,averageHeartRate:190,paceSecondsPerKm:220,timestamp:'PRIVATE-TIME'}]});
+assert.equal(redacted.classifiedLaps.work,2);
+assert.equal(redacted.recordChannelCoverage.heartRate,2);
+for (const secret of ['PRIVATE-ID','PRIVATE-TOKEN','PRIVATE-TIME','positionLat','averageHeartRate','paceSecondsPerKm','123456']) {
+  assert.ok(!JSON.stringify(redacted).includes(secret), 'unexpected private field '+secret);
+}
 
 // Workout steps without wktStepIndex must NOT produce fabricated work intervals.
 const noLinks=analyseDecodedFit({
