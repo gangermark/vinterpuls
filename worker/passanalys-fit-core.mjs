@@ -23,11 +23,18 @@ export function phaseFromIntensity(value) {
   return map[String(value).replace(/[\s_-]/g, '').toLowerCase()] ?? null;
 }
 
+function lapExplicitPhase(intensity) {
+  // An ordinary steady run may have 'active' laps without structured intervals.
+  const normalized=String(intensity ?? '').replace(/[\s_-]/g, '').toLowerCase();
+  if (normalized === 'active' || normalized === '0') return null;
+  return phaseFromIntensity(intensity);
+}
+
 function workoutStepLookup(steps) {
   const indexed = new Map();
-  const explicit = steps.some(s => Number.isSafeInteger(s?.messageIndex));
   for (let i=0;i<steps.length;i++) {
-    const index = explicit ? steps[i]?.messageIndex : i;
+    // Array position is not evidence of an actual FIT message index.
+    const index = steps[i]?.messageIndex;
     if (Number.isSafeInteger(index) && index>=0 && !indexed.has(index)) indexed.set(index, steps[i]);
   }
   return indexed;
@@ -50,16 +57,19 @@ export function analyseDecodedFit(messages) {
     throw new RangeError('För många FIT-meddelanden');
   const stepIndex = workoutStepLookup(steps);
   let linkedLaps=0;
+  let conflictingLaps=0;
   const segments = laps.map((lap, i) => {
     const explicitStepIndex = readNumber(lap, 'wktStepIndex');
     const step = Number.isSafeInteger(explicitStepIndex) && explicitStepIndex >= 0
       ? stepIndex.get(explicitStepIndex) : undefined;
     const stepPhase = step ? phaseFromIntensity(step.intensity) : null;
-    const lapPhase = phaseFromIntensity(lap.intensity);
+    const lapPhase = lapExplicitPhase(lap.intensity);
     if (step) linkedLaps++;
-    // Never infer active/recovery from lap position, pulse or pace.
-    const phase = stepPhase ?? lapPhase ?? 'oklassificerad';
-    const classificationSource = stepPhase ? 'fit_workout_step'
+    // Conflicting explicit fields must not silently become 'verified'.
+    const conflict = Boolean(stepPhase && lapPhase && stepPhase !== lapPhase);
+    if (conflict) conflictingLaps++;
+    const phase = conflict ? 'oklassificerad' : (stepPhase ?? lapPhase ?? 'oklassificerad');
+    const classificationSource = conflict ? 'motstridiga_fit_falt' : stepPhase ? 'fit_workout_step'
       : lapPhase ? 'fit_lap_intensity' : 'saknas';
     const distanceMeters = readNumber(lap, 'totalDistance');
     const timerSeconds = readNumber(lap, 'totalTimerTime');
@@ -85,8 +95,15 @@ export function analyseDecodedFit(messages) {
   const work = segments.filter(s=>s.phase==='arbete');
   const validWorkPace = work.map(s=>s.paceSecondsPerKm).filter(positive);
   const validWorkHr = work.map(s=>s.averageHeartRate).filter(positive);
-  const paceMean = safeMean(validWorkPace);
-  const paceStdDev = validWorkPace.length>=2
+  // Prefer distance-weighted pace for complete timed segments; otherwise
+  // only provide a lap-average when every classified interval has pace.
+  const completeTimedWork = work.length > 0 && work.every(s => positive(s.timerSeconds) && positive(s.distanceMeters));
+  const totalWorkTime = work.reduce((sum,s) => sum + (s.timerSeconds ?? 0), 0);
+  const totalWorkDistance = work.reduce((sum,s) => sum + (s.distanceMeters ?? 0), 0);
+  const paceMean = work.length > 0 && validWorkPace.length === work.length
+    ? completeTimedWork ? (totalWorkTime * 1000 / totalWorkDistance) : safeMean(validWorkPace)
+    : null;
+  const paceStdDev = paceMean !== null && validWorkPace.length>=2
     ? Math.sqrt(safeMean(validWorkPace.map(v=>(v-paceMean)**2))) : null;
   const count = field => records.reduce((n,r)=>n+(finite(r?.[field])?1:0),0);
   const speedCount = records.reduce((n,r)=>n+(
@@ -98,6 +115,8 @@ export function analyseDecodedFit(messages) {
   const unknown = segments.filter(s=>s.phase==='oklassificerad').length;
   const limitations = [];
   if (steps.length && !linkedLaps) limitations.push('Workout-steg finns, men inget varv har verifierad wktStepIndex-koppling.');
+  if (steps.length && stepIndex.size===0) limitations.push('Workout-steg saknar explicit messageIndex och kan inte matchas säkert.');
+  if (conflictingLaps) limitations.push(conflictingLaps + ' varv har motstridiga FIT-intensitetsfält.');
   if (unknown) limitations.push(unknown + ' varv saknar verifierad arbets-/viloklassificering.');
   if (validWorkPace.length !== work.length) limitations.push('Fart saknas för något klassificerat arbetsvarv.');
   if (!records.length) limitations.push('FIT saknar detaljerade Record-mätpunkter.');
@@ -113,8 +132,12 @@ export function analyseDecodedFit(messages) {
       nedjogg:segments.filter(s=>s.phase==='nedjogg').length,
       oklassificerade:unknown,
       arbeteSnittTempoSekPerKm:paceMean===null?null:rounded(paceMean,1),
+      arbeteTempoKalla:paceMean===null?'saknas':completeTimedWork?'summerad_timer_distans':'varvsmedel',
       arbeteTempoVariationProcent:paceStdDev===null||!positive(paceMean)?null:rounded(paceStdDev/paceMean*100,1),
-      arbeteSnittPuls:validWorkHr.length===work.length&&work.length>0?rounded(safeMean(validWorkHr),0):null,
+      arbeteSnittPuls:validWorkHr.length===work.length&&work.length>0?rounded(
+        work.every(s=>positive(s.timerSeconds))
+          ? work.reduce((sum,s)=>sum+s.averageHeartRate*s.timerSeconds,0)/totalWorkTime
+          : safeMean(validWorkHr),0):null,
     },
     segments, limitations,
     // No false conclusions based only on available metrics.
