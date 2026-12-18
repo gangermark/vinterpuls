@@ -157,3 +157,40 @@ För nästa lokala Codex-körning i redan autentiserad miljö:
 
 Tillfälligt godkännande får **aldrig** tolkas som godkännande att mergea
 PR #19 eller att permanent lägga till en research-rutt i produktion.
+
+
+## Verklig FIT-verifiering 18 december 2026 (anonymiserat)
+
+En användarstyrd, tillfällig Cloudflare-driftsättning verifierades med den
+ursprungliga Worker-versionen på 100 % av ordinarie trafik och forskningsversionen
+på 0 %. Anropen styrdes uttryckligen via versions-header. Ingen FIT-fil sparades,
+inga aktivitets-ID, personvärden eller tokens publicerades, och ingen merge skedde.
+
+- Strukturerat intervallpass: Garmin HTTP 200, FIT SDK HTTP 200,
+  **12 Lap / 3 362 Record / 5 WorkoutStep / 12 stegkopplade Lap**.
+  Forskningsprojektionen gav 3 uppvärmning, 4 arbete, 4 vila, 1 nedjogg,
+  0 okända. Puls/fart/kadens/distans i alla 3 362 Record; effekt 3 360.
+  Detta är verifierad teknisk stegkoppling, inte ännu manuellt
+  kvalitetskontrollerad varvklassificering mot Garmin Connect.
+- Ostrukturerat långpass: Garmin HTTP 200, FIT SDK HTTP 200,
+  **15 Lap / 5 861 Record / 0 WorkoutStep / 0 stegkopplade Lap**.
+  Gamla forskningsversionen klassade felaktigt samtliga 15 Lap som arbete.
+  Detta strider mot kravet att inte påhitta arbetsintervaller utan evidens.
+  Puls/fart/kadens/distans i samtliga 5 861 Record; effekt 5 860.
+- Efter testet bekräftades att ursprunglig version ensam hanterade 100 %
+  av trafiken igen. Ingen uppdatering av main eller Vinterpuls PWA.
+
+### Korrigering i forskningsgrenen
+
+Lap-intensitet `active` eller `interval` ensam får inte längre bevisa
+ett arbetsintervall. `arbete` kräver identifierat WorkoutStep med explicit
+`wktStepIndex` och `messageIndex`. Lap-only `rest`, `warmup` och
+`cooldown` kan fortsatt användas som explicit phase-bevis; okända kvarstår
+okända. Syntetiska regressionstester täcker 15 auto-laps markerade
+`interval` utan träningssteg samt officiell FIT SDK med samma fält.
+
+**Korrigeringen är ännu inte verifierad mot verklig FIT efter kodändringen.**
+Ingen ny produktionsdriftsättning, ingen permanent aktivering. Nästa test
+kräver grön CI, en ny isolerad versionsuppladdning, verifiering av att
+ostrukturerat långpass inte klassas som intervallarbete och samma säkra
+återställningskontroller.
