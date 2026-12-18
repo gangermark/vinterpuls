@@ -94,3 +94,66 @@ strukturerad intervallträning.
 
 **Nuvarande beslut:** Ingen merge, ingen Worker-deployment,
 ingen manuell export av FIT/TCX och inga ändringar i träning eller träningsdata.
+
+
+## Läget efter godkännande 18 december 2026
+
+Användaren har uttryckligen godkänt en **tillfällig testdriftsättning** för
+verifiering med ett intervallpass och ett långpass. Godkännandet innebär
+inte att en driftsättning faktiskt har skett. GitHub-anslutningen i denna
+session saknar Cloudflare-inloggning/Wrangler och åtkomst för säker
+D1-backup, driftkontroll eller återställning. Därför **gjordes ingen
+driftsättning eller Garmin-livehämtning här**. Implementering och tester
+sker fortsatt enbart i PR #19.
+
+Följande är nu faktiskt implementerat i forskningsgrenen:
+- `worker/index.mjs`: skyddad GET `/research/fit-segments` med befintlig
+  Bearer/Origin-kontroll, D1 SELECT och separat default-off flagga.
+  Vanliga produktions-entrypointen `index.mjs` injicerar **ingen** SDK och
+  exponerar därför inte den nya rutten ens om flaggan sätts.
+- `worker/research/entry.mjs`: alternativ research-entrypoint som
+  injicerar den pinnade officiella SDK:n, enbart vid **tillfällig** deploy.
+- `worker/research/package.json`: `@garmin/fitsdk@21.223.0`.
+- `worker/passanalys-fit-research.mjs`: rapporterar enbart antal och
+  kanaltäckning; inga individvärden/varvserier/GPS.
+- `scripts/test-passanalys-fit-route.mjs`: skyddstester för autentisering,
+  flagga, validering, D1-read-only och anonymitet.
+- `worker/wrangler.research-ci.jsonc` och forsknings-CI: bygg/test i
+  `--dry-run` utan Cloudflare-token, utan deployment.
+
+För nästa lokala Codex-körning i redan autentiserad miljö:
+1. Checkout `research/passanalys-1-1-fit-sdk-segments` och verifiera
+   att PR #19:s senaste commit har grön CI.
+2. Gör och verifiera D1-backup med befintlig Wrangler-inloggning.
+   Inventera Worker-version/rollbackplan, databasens aktivitet/RPE,
+   befintliga vars, Secrets (endast namn/förekomst), Cron och AI-off.
+   Stoppa om denna säkerhetsgrind inte kan verifieras.
+3. Installera SDK separat: `npm install --prefix worker/research
+   --ignore-scripts --no-audit --no-fund --package-lock=false`.
+4. Generera vanlig lokal Wrangler-config med `node worker/prepare-cloud.mjs`
+   **utan --deploy**. Kontrollera D1-ID. Behåll kopia av den giltiga
+   ursprungliga konfigurationen i en säker git-ignorerad lokal fil.
+5. Ändra endast den **tillfälliga kopian** av Wrangler-konfigurationen:
+   `main: "research/entry.mjs"`, `FIT_SEGMENT_PROBE_ENABLED: "true"`,
+   `AI_ANALYSIS_ENABLED:"false"`; bevara original namn/Secret-bindningar,
+   databas, origin, och Cron. Gör Wrangler dry-run. Utför deploy bara om
+   alla säkerhetsgrindar passerar.
+6. Med giltig befintlig Bearer: kontrollera ogiltigt activityId ger 400,
+   giltigt men okänt ID ger 404, därefter två bekräftade D1-ID (ett
+   intervallpass, ett långpass). Testa **endast** read-only GET. Publicera
+   inga ID eller Bearer i PR/dokumentation/terminal-loggar.
+7. Läs enbart anonymiserat: downloadHttpStatus, antal laps/records/steps,
+   antal steglänkade varv, antal warmup/work/recovery/cooldown/unknown och
+   datakanaltäckning. Om antalet stegkopplingar är noll klassificeras
+   inte intervaller automatiskt. Jämför manuellt med Garmin Connect
+   utan att publicera personliga tids-/positionsdata.
+8. I `finally`/vid alla fel: återställ den tidigare driftversionen,
+   original `main:"index.mjs"` och
+   `FIT_SEGMENT_PROBE_ENABLED:"false"` **explicit**.
+   `keep_vars:true` innebär att borttagning av variabeln inte räcker.
+   Verifiera 404 med giltig Bearer, samtliga ordinarie endpoints,
+   D1/RPE, Cron, Secrets (närvaro) och fortsatt AI-off.
+   Vid fel: avbryt och säkra återställning före fler tester.
+
+Tillfälligt godkännande får **aldrig** tolkas som godkännande att mergea
+PR #19 eller att permanent lägga till en research-rutt i produktion.
