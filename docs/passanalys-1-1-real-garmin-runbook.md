@@ -1,0 +1,196 @@
+# Passanalys 1.1 – säker plan för verkliga Garmin-pass
+Datum: 2026-12-17. **Planeringsunderlag, ej utförd driftsättning eller Garmin-körning.**
+
+## Status och verifierad grund
+
+- PR #18: två verkliga Garmin-originalfiler kunde hämtas till Workers minne
+  med read-only GET: intervallpass 12 Lap/3 362 Record/5 WorkoutStep,
+  långpass 15 Lap/5 861 Record/0 WorkoutStep.
+- Originalproben hade en felaktig fälttolkning: Lap 19 är `avg_power`,
+  medan 71 är `wkt_step_index`. Den korrigerade proben i PR #18
+  har **inte** verifierats på samma verkliga filer igen.
+- PR #19: `@garmin/fitsdk@21.223.0` installerad isolerat i GitHub Actions
+  och riktig SDK Encoder/Decoder, ZIP-inläsning, CRC och klassificering
+  verifierade med enbart syntetiska FIT. Inga verkliga Garmin-värden
+  har ännu analyserats med denna SDK.
+- Ordinarie testsuite och build: godkända. Källkod, CI och status i
+  https://github.com/gangermark/vinterpuls/pull/19 .
+
+## Varför en ny verifiering behövs
+
+Det är ännu inte visat om FIT-filerna innehåller verkliga `wktStepIndex`
+som kan kopplas till `WorkoutStep.messageIndex`. Om dessa fält saknas
+kan den korrekta tolkningen av arbets-/vilointervall **inte garanteras**.
+Vanliga varv med intensity=`active` får inte räknas som intervallarbete.
+Långpasset kan analyseras för varvdata, men ska inte påhittas som
+strukturerad intervallträning.
+
+## Föreslagen server-side-integrering – kräver nytt godkännande
+
+1. Fortsätt enbart i en separat forskningsbranch. Versionera SDK
+   `21.223.0` i en isolerad Worker-build (med låst dependency),
+   inte i ordinarie PWA-bundle. Kontrollera Workers-kompatibilitet,
+   minnesanvändning och `wrangler deploy --dry-run` innan någon driftsättning.
+2. Skapa **enbart i forskningskod** en read-only GET
+   `/research/fit-segments?activityId=...` med en *ny* explicit
+   default-off flagga `FIT_SEGMENT_PROBE_ENABLED`. Lägg inte till
+   någon aktiv route i nuvarande Worker förrän separat godkännande.
+3. Återanvänd nuvarande Bearer-autentisering, konstanttidsjämförelse
+   och Origin-skydd från `worker/index.mjs`, samt D1 SELECT som
+   kontrollerar att Garmin-ID finns i arkivet. Acceptera enbart
+   `^[1-9]\\d{0,24}$` och exakt **ett** ID per begäran.
+4. Använd endast existerande GARMIN_API_KEY som Cloudflare Secret,
+   Garmin Personal API och befintlig in-memory GET:
+   `/download-service/files/activity/{activityId}`. Kopiera aldrig
+   Secrets eller FIT till lokal dator, GitHub eller loggar.
+   Begränsa ZIP till 8 MiB och uppackad FIT till 16 MiB, verifiera
+   integritet via officiell SDK och avbryt vid fel.
+5. Anropa `analyseGarminFitZipWithSdk` och därefter
+   `researchCoverageOnly`. Forskningssvaret får **enbart**
+   innehålla anonymiserade antal och kanaltäckning:
+   antal varv, datapunkter, träningssteg, faktiskt steglänkade varv,
+   uppvärmning/arbete/vila/nedjogg/oklassificerade samt boolesk
+   indikator för oklassificerat. Inga namngivna aktiviteter,
+   ID, tidsstämplar, exakta tempo-/pulsserier, GPS, FIT-byte,
+   personliga mätvärden eller tokens i svaret eller loggarna.
+6. Inga D1 INSERT/UPDATE/DELETE, ingen ändring av RPE, historik,
+   Cron, träningsprogram, AI-funktion eller PWA.
+
+## Säker testordning vid eventuellt framtida uttryckligt godkännande
+
+1. Dokumentera tillståndet före test: Worker-version, driftflaggor,
+   Secrets (endast förekomst – aldrig värden), D1-radantal och
+   RPE-täckning, Cron och att AI är av. Ta verifierad D1-backup
+   innan **någon** tillfällig deployment.
+2. Testa syntetiskt utan riktiga uppgifter: disabled -> HTTP 404,
+   saknad/fel Bearer -> 401, fel Origin -> 403, ogiltig ID-sträng -> 400,
+   okänt men giltigt ID i D1 -> 404, D1-read-only och anonym output.
+3. Om godkänt: deploya endast tillfälligt från granskad forskningsbranch,
+   aktivera flaggan explicit, kontrollera negativt smoke-test först.
+   Kör ett bekräftat intervallpass och ett bekräftat långpass med
+   Garmin-ID som verifieras i D1 genom read-only SELECT. Inget ID
+   ska publiceras i issue/PR eller någon testrapport.
+4. Rapportera **endast anonymiserade antal** och verifiera om
+   arbets-/vilovarv faktiskt har korrekt `wktStepIndex`.
+   Om index saknas: rapportera oklassificerat; spekulera inte utifrån fart.
+   Separat manuell jämförelse med Garmin Connect behövs innan slutsatser.
+5. Återställ flaggan till `false` **explicit** (inte bara ta bort
+   variabeln p.g.a. Wrangler `keep_vars`), deploya tillbaka och
+   kontrollera HTTP 404 även med giltig Bearer.
+6. Bekräfta att /status, /activities, /history, /analytics, /rpe/probe
+   fungerar, D1-radantal och RPE är oförändrade, Cron och Secrets
+   finns kvar, AI är av och trafiken nått slutversionen.
+   Vid fel: avbryt och återställ före fortsatt analys.
+
+## Leveransvillkor före integration i Vinterpuls
+
+- Verkliga FIT-varv/dekodade skalade värden jämförda med Garmin Connect.
+- Korrekt, uttrycklig klassificeringskälla per varv; okända kvarstår okända.
+- Separat hantering av autolaps, upprepade träningssteg,
+  avbrott/pauser och fartförändringar inom Lap.
+- D1-migrationer och lagringspolicy får inte introduceras utan eget beslut.
+- Framtida PWA får först då visa data och användarspecifik återkoppling.
+  Ingen automatisk AI-coach eller pulsdriftsdiagnos ingår i denna fas.
+
+**Nuvarande beslut:** Ingen merge, ingen Worker-deployment,
+ingen manuell export av FIT/TCX och inga ändringar i träning eller träningsdata.
+
+
+## Läget efter godkännande 18 december 2026
+
+Användaren har uttryckligen godkänt en **tillfällig testdriftsättning** för
+verifiering med ett intervallpass och ett långpass. Godkännandet innebär
+inte att en driftsättning faktiskt har skett. GitHub-anslutningen i denna
+session saknar Cloudflare-inloggning/Wrangler och åtkomst för säker
+D1-backup, driftkontroll eller återställning. Därför **gjordes ingen
+driftsättning eller Garmin-livehämtning här**. Implementering och tester
+sker fortsatt enbart i PR #19.
+
+Följande är nu faktiskt implementerat i forskningsgrenen:
+- `worker/index.mjs`: skyddad GET `/research/fit-segments` med befintlig
+  Bearer/Origin-kontroll, D1 SELECT och separat default-off flagga.
+  Vanliga produktions-entrypointen `index.mjs` injicerar **ingen** SDK och
+  exponerar därför inte den nya rutten ens om flaggan sätts.
+- `worker/research/entry.mjs`: alternativ research-entrypoint som
+  injicerar den pinnade officiella SDK:n, enbart vid **tillfällig** deploy.
+- `worker/research/package.json`: `@garmin/fitsdk@21.223.0`.
+- `worker/passanalys-fit-research.mjs`: rapporterar enbart antal och
+  kanaltäckning; inga individvärden/varvserier/GPS.
+- `scripts/test-passanalys-fit-route.mjs`: skyddstester för autentisering,
+  flagga, validering, D1-read-only och anonymitet.
+- `worker/wrangler.research-ci.jsonc` och forsknings-CI: bygg/test i
+  `--dry-run` utan Cloudflare-token, utan deployment.
+
+För nästa lokala Codex-körning i redan autentiserad miljö:
+1. Checkout `research/passanalys-1-1-fit-sdk-segments` och verifiera
+   att PR #19:s senaste commit har grön CI.
+2. Gör och verifiera D1-backup med befintlig Wrangler-inloggning.
+   Inventera Worker-version/rollbackplan, databasens aktivitet/RPE,
+   befintliga vars, Secrets (endast namn/förekomst), Cron och AI-off.
+   Stoppa om denna säkerhetsgrind inte kan verifieras.
+3. Installera SDK separat: `npm install --prefix worker/research
+   --ignore-scripts --no-audit --no-fund --package-lock=false`.
+4. Generera vanlig lokal Wrangler-config med `node worker/prepare-cloud.mjs`
+   **utan --deploy**. Kontrollera D1-ID. Behåll kopia av den giltiga
+   ursprungliga konfigurationen i en säker git-ignorerad lokal fil.
+5. Ändra endast den **tillfälliga kopian** av Wrangler-konfigurationen:
+   `main: "research/entry.mjs"`, `FIT_SEGMENT_PROBE_ENABLED: "true"`,
+   `AI_ANALYSIS_ENABLED:"false"`; bevara original namn/Secret-bindningar,
+   databas, origin, och Cron. Gör Wrangler dry-run. Utför deploy bara om
+   alla säkerhetsgrindar passerar.
+6. Med giltig befintlig Bearer: kontrollera ogiltigt activityId ger 400,
+   giltigt men okänt ID ger 404, därefter två bekräftade D1-ID (ett
+   intervallpass, ett långpass). Testa **endast** read-only GET. Publicera
+   inga ID eller Bearer i PR/dokumentation/terminal-loggar.
+7. Läs enbart anonymiserat: downloadHttpStatus, antal laps/records/steps,
+   antal steglänkade varv, antal warmup/work/recovery/cooldown/unknown och
+   datakanaltäckning. Om antalet stegkopplingar är noll klassificeras
+   inte intervaller automatiskt. Jämför manuellt med Garmin Connect
+   utan att publicera personliga tids-/positionsdata.
+8. I `finally`/vid alla fel: återställ den tidigare driftversionen,
+   original `main:"index.mjs"` och
+   `FIT_SEGMENT_PROBE_ENABLED:"false"` **explicit**.
+   `keep_vars:true` innebär att borttagning av variabeln inte räcker.
+   Verifiera 404 med giltig Bearer, samtliga ordinarie endpoints,
+   D1/RPE, Cron, Secrets (närvaro) och fortsatt AI-off.
+   Vid fel: avbryt och säkra återställning före fler tester.
+
+Tillfälligt godkännande får **aldrig** tolkas som godkännande att mergea
+PR #19 eller att permanent lägga till en research-rutt i produktion.
+
+
+## Verklig FIT-verifiering 18 december 2026 (anonymiserat)
+
+En användarstyrd, tillfällig Cloudflare-driftsättning verifierades med den
+ursprungliga Worker-versionen på 100 % av ordinarie trafik och forskningsversionen
+på 0 %. Anropen styrdes uttryckligen via versions-header. Ingen FIT-fil sparades,
+inga aktivitets-ID, personvärden eller tokens publicerades, och ingen merge skedde.
+
+- Strukturerat intervallpass: Garmin HTTP 200, FIT SDK HTTP 200,
+  **12 Lap / 3 362 Record / 5 WorkoutStep / 12 stegkopplade Lap**.
+  Forskningsprojektionen gav 3 uppvärmning, 4 arbete, 4 vila, 1 nedjogg,
+  0 okända. Puls/fart/kadens/distans i alla 3 362 Record; effekt 3 360.
+  Detta är verifierad teknisk stegkoppling, inte ännu manuellt
+  kvalitetskontrollerad varvklassificering mot Garmin Connect.
+- Ostrukturerat långpass: Garmin HTTP 200, FIT SDK HTTP 200,
+  **15 Lap / 5 861 Record / 0 WorkoutStep / 0 stegkopplade Lap**.
+  Gamla forskningsversionen klassade felaktigt samtliga 15 Lap som arbete.
+  Detta strider mot kravet att inte påhitta arbetsintervaller utan evidens.
+  Puls/fart/kadens/distans i samtliga 5 861 Record; effekt 5 860.
+- Efter testet bekräftades att ursprunglig version ensam hanterade 100 %
+  av trafiken igen. Ingen uppdatering av main eller Vinterpuls PWA.
+
+### Korrigering i forskningsgrenen
+
+Lap-intensitet `active` eller `interval` ensam får inte längre bevisa
+ett arbetsintervall. `arbete` kräver identifierat WorkoutStep med explicit
+`wktStepIndex` och `messageIndex`. Lap-only `rest`, `warmup` och
+`cooldown` kan fortsatt användas som explicit phase-bevis; okända kvarstår
+okända. Syntetiska regressionstester täcker 15 auto-laps markerade
+`interval` utan träningssteg samt officiell FIT SDK med samma fält.
+
+**Korrigeringen är ännu inte verifierad mot verklig FIT efter kodändringen.**
+Ingen ny produktionsdriftsättning, ingen permanent aktivering. Nästa test
+kräver grön CI, en ny isolerad versionsuppladdning, verifiering av att
+ostrukturerat långpass inte klassas som intervallarbete och samma säkra
+återställningskontroller.
