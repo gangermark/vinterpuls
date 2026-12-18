@@ -62,13 +62,29 @@ const fallback=analyseDecodedFit({lapMesgs:[{intensity:'interval',enhancedAvgSpe
   totalElapsedTime:500}]});
 assert.equal(fallback.segments[0].paceSecondsPerKm,250);
 assert.equal(fallback.segments[0].paceSource,'fit_medel_fart');
-assert.equal(fallback.segments[0].classificationSource,'fit_lap_intensity');
+assert.equal(fallback.segments[0].classificationSource,'saknas');
+assert.equal(fallback.segments[0].phase,'oklassificerad');
 
 // Ordinary 'active' laps do not prove a work interval took place.
 const ordinaryLongRun=analyseDecodedFit({lapMesgs:[{intensity:'active',totalDistance:1000,totalTimerTime:300,avgHeartRate:150}],recordMesgs:[]});
 assert.equal(ordinaryLongRun.summary.arbete,0);
 assert.equal(ordinaryLongRun.summary.oklassificerade,1);
 assert.equal(ordinaryLongRun.segments[0].phase,'oklassificerad');
+
+// Garmin may mark all ordinary auto-laps as 'interval'. Without linked workout
+// steps, no lap is proven to be an actual work interval.
+const autoLapLongRun=analyseDecodedFit({
+  workoutStepMesgs:[],
+  lapMesgs:Array.from({length:15},()=>({
+    intensity:'interval',totalDistance:1000,totalTimerTime:300,avgHeartRate:150
+  })),
+  recordMesgs:[]
+});
+assert.equal(autoLapLongRun.coverage.varvMedStegkoppling,0);
+assert.equal(autoLapLongRun.summary.arbete,0);
+assert.equal(autoLapLongRun.summary.oklassificerade,15);
+assert.ok(autoLapLongRun.segments.every(s=>s.classificationSource==='saknas'));
+assert.equal(researchCoverageOnly(autoLapLongRun).hasUnclassifiedLaps,true);
 
 // No order-based workout index assumptions.
 const missingIndex=analyseDecodedFit({workoutStepMesgs:[{intensity:'rest'}],
