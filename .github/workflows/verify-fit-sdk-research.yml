@@ -23,3 +23,9 @@ jobs:
       - name: Run real SDK tests on synthetic FIT files (no Garmin access)
         run: |
           FIT_SDK_MODULE="$RUNNER_TEMP/fit-sdk-lab/node_modules/@garmin/fitsdk/src/index.js" node scripts/test-passanalys-fit-sdk-integration.mjs
+      - name: Verify research endpoint guards without Garmin or Cloudflare
+        run: node scripts/test-passanalys-fit-route.mjs
+      - name: Install official SDK for temporary Worker entrypoint only
+        run: npm install --prefix worker/research --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Build temporary research Worker bundle (dry run, no deployment)
+        run: npx --yes wrangler@4 deploy --config worker/wrangler.research-ci.jsonc --dry-run
