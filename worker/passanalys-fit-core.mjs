@@ -24,9 +24,12 @@ export function phaseFromIntensity(value) {
 }
 
 function lapExplicitPhase(intensity) {
-  // An ordinary steady run may have 'active' laps without structured intervals.
+  // Unstructured runs may label every auto-lap 'active' OR 'interval'.
+  // Neither lap intensity alone verifies a workout work step: require a
+  // linked WorkoutStep for 'arbete', even when lap.intensity='interval'.
+  // Explicit lap rest/warmup/cooldown remain useful when available.
   const normalized=String(intensity ?? '').replace(/[\s_-]/g, '').toLowerCase();
-  if (normalized === 'active' || normalized === '0') return null;
+  if (['active','0','interval','5'].includes(normalized)) return null;
   return phaseFromIntensity(intensity);
 }
 
