@@ -17,7 +17,7 @@ assert.equal(typeof sdk.Stream.fromByteArray, 'function');
 const {Profile,Encoder}=sdk;
 const when=new Date('2024-01-01T10:00:00Z');
 
-function generateFit({structured}) {
+function generateFit({structured,lapIntensity='active'}) {
   const encoder=new Encoder();
   encoder.onMesg(Profile.MesgNum.FILE_ID,{
     type:'activity',manufacturer:'development',product:1,timeCreated:when,
@@ -37,7 +37,7 @@ function generateFit({structured}) {
       messageIndex:i,startTime:when,timestamp:when,
       totalTimerTime:seconds,totalDistance:seconds*3,
       avgHeartRate:135+i*5,avgCadence:86,avgPower:220+i,
-      enhancedAvgSpeed:3,intensity:'active',
+      enhancedAvgSpeed:3,intensity:lapIntensity,
       ...(structured?{wktStepIndex:i}:{})
     });
     encoder.onMesg(Profile.MesgNum.RECORD,{
@@ -94,6 +94,11 @@ const ordinary=analyseFitBytesWithSdk(generateFit({structured:false}),sdk);
 assert.equal(ordinary.coverage.traningssteg,0);
 assert.equal(ordinary.summary.arbete,0);
 assert.equal(ordinary.summary.oklassificerade,1);
+const ordinaryWithIntervalAutoLap=analyseFitBytesWithSdk(
+  generateFit({structured:false,lapIntensity:'interval'}),sdk);
+assert.equal(ordinaryWithIntervalAutoLap.coverage.traningssteg,0);
+assert.equal(ordinaryWithIntervalAutoLap.summary.arbete,0);
+assert.equal(ordinaryWithIntervalAutoLap.summary.oklassificerade,1);
 const corrupted=Uint8Array.from(fit);corrupted[corrupted.length-3]^=0x40;
 assert.throws(()=>analyseFitBytesWithSdk(corrupted,sdk),/integritet/);
 assert.throws(()=>analyseFitBytesWithSdk(new Uint8Array(12),sdk),/storlek/);
