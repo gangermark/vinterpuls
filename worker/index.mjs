@@ -206,7 +206,7 @@ export function createWorker(upstream=fetch,researchSdk=null){
      // Separate entrypoint + explicit flag + existing auth/Origin/D1 checks.
      if(!researchSdk||env.FIT_SEGMENT_PROBE_ENABLED!=='true')return reply({error:'Not found'},404);
      const id=url.searchParams.get('activityId')??'';
-     if(!/^[1-9]\\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
+     if(!/^[1-9]\d{0,24}$/.test(id))return reply({error:'Ogiltigt Garmin-ID.'},400);
      const known=await env.DB.prepare('SELECT garmin_id FROM activities WHERE garmin_id=?').bind(id).first();
      if(!known)return reply({error:'Aktiviteten finns inte i träningsarkivet.'},404);
      return reply(await garminFitSegments(env,id));
