@@ -97,4 +97,47 @@ for(const value of [activityId,appToken,'synthetic-secret','positionLat','positi
   assert(!serial.includes(value),'Research response contains private value: '+value);
 }
 assert.equal((await worker.fetch(req(url(activityId)),{...env,FIT_SEGMENT_PROBE_ENABLED:'false'})).status,404);
+
+// Temporary numeric comparison route: compare in memory; return only deltas,
+// never raw Garmin FIT measurements, reference values or identifiers.
+const metricUrl='/research/fit-metrics-verify?activityId='+activityId;
+const metricExpected=[{paceSecondsPerKm:333.3,averageHeartRate:141,timerSeconds:300}];
+function metricReq(path=metricUrl, expected=metricExpected, token=appToken, origin=env.ALLOWED_ORIGIN) {
+  const body=JSON.stringify({intervals:expected});
+  return new Request('https://vinterpuls.test'+path,{
+    method:'POST',headers:{Authorization:'Bearer '+token,Origin:origin,
+      'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))},
+    body
+  });
+}
+const metricEnv={...env,FIT_METRIC_VALIDATION_ENABLED:'true'};
+assert.equal((await createWorker(upstream).fetch(metricReq(),metricEnv)).status,404);
+assert.equal((await worker.fetch(metricReq(),env)).status,404);
+assert.equal((await worker.fetch(metricReq(metricUrl,metricExpected,'wrong-token'),metricEnv)).status,401);
+assert.equal((await worker.fetch(metricReq(metricUrl,metricExpected,appToken,'https://evil.test'),metricEnv)).status,403);
+assert.equal((await worker.fetch(metricReq('/research/fit-metrics-verify?activityId=invalid'),metricEnv)).status,400);
+assert.equal((await worker.fetch(metricReq('/research/fit-metrics-verify?activityId=999999999'),metricEnv)).status,404);
+assert.equal((await worker.fetch(metricReq(metricUrl,[{paceSecondsPerKm:'wrong',averageHeartRate:141,timerSeconds:300}]),metricEnv)).status,400);
+const metricResponse=await worker.fetch(metricReq(),metricEnv);
+assert.equal(metricResponse.status,200);
+const metricBody=await metricResponse.json();
+assert.equal(metricBody.downloadHttpStatus,200);
+assert.equal(metricBody.available,true);
+assert.equal(metricBody.status,'compared');
+assert.equal(metricBody.allWithinTolerance,true);
+assert.deepEqual(metricBody.intervals,[{
+  interval:1,paceDeltaSeconds:0,heartRateDeltaBpm:0,timerDeltaSeconds:0,withinTolerance:true
+}]);
+const altered=await worker.fetch(metricReq(metricUrl,[{
+  paceSecondsPerKm:300,averageHeartRate:130,timerSeconds:240
+}]),metricEnv);
+assert.equal((await altered.json()).allWithinTolerance,false);
+assert.equal(dbWrites,0);
+const privateMetric=JSON.stringify(metricBody);
+for(const value of [activityId,appToken,'synthetic-secret','positionLat','positionLong',
+  'PRIVATE-TIME','avgHeartRate','paceSecondsPerKm','123456','234567']){
+  assert(!privateMetric.includes(value),'Numeric verification leaked private data: '+value);
+}
+assert.equal((await worker.fetch(metricReq(),{...metricEnv,FIT_METRIC_VALIDATION_ENABLED:'false'})).status,404);
+
 console.log('PASS: researcher-only route disabled by default, authenticated, D1 read-only, anonymous coverage');
