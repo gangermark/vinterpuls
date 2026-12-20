@@ -216,3 +216,24 @@ utvärdera auto-laps/avbrott/upprepade träningssteg, verifiera representativa
 segmentvärden (tempo/puls) med korrekt timerbas och bekräfta oförändrad D1,
 Cron, Secrets-närvaro och avstängda analys-/probe-flaggor i ordinarie Worker.
 Ingen merge, permanent forskningsrutt eller AI-aktivering är godkänd.
+
+
+### Manuell kontroll mot Garmin Connect: strukturerat intervallpass
+
+Användaren jämförde efter FIT-omtestet Garmins intervall-/varvvy med
+forskningssvarets aggregerade klassificering. Garmin Connect visade:
+
+- Uppvärmning: Lap 1–3 (3 varv).
+- Arbete: Lap 4, 6, 8, 10 (4 gånger 4 minuter).
+- Återhämtning: Lap 5, 7, 9, 11 (4 gånger 3 minuter).
+- Nedjogg: Lap 12 (1 varv).
+
+Detta **matchar exakt** antal och faser i FIT SDK-probens resultat
+3/4/4/1 och 12/12 varv med stegkoppling. Jämförelsen bekräftar
+segmentindelningen för just detta pass. Exakta individuella Garmin-värden,
+aktivitetens identifierare och skärmbilden lagras inte i repo eller PR.
+
+**Ännu inte verifierat:** de faktiska tempo-/puls-/effektsiffror som
+FIT-algoritmen beräknar per varv, skillnader mellan Garmin Connect GAP och
+vanligt medeltempo, pauser, autolaps i andra pass och representativitet
+utöver de två testade aktiviteterna.
