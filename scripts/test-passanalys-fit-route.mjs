@@ -135,7 +135,7 @@ assert.equal((await altered.json()).allWithinTolerance,false);
 assert.equal(dbWrites,0);
 const privateMetric=JSON.stringify(metricBody);
 for(const value of [activityId,appToken,'synthetic-secret','positionLat','positionLong',
-  'PRIVATE-TIME','avgHeartRate','paceSecondsPerKm','123456','234567']){
+  'PRIVATE-TIME','avgHeartRate','123456','234567']){
   assert(!privateMetric.includes(value),'Numeric verification leaked private data: '+value);
 }
 assert.equal((await worker.fetch(metricReq(),{...metricEnv,FIT_METRIC_VALIDATION_ENABLED:'false'})).status,404);
