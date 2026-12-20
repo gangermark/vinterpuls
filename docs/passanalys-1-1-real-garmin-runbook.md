@@ -237,3 +237,37 @@ aktivitetens identifierare och skärmbilden lagras inte i repo eller PR.
 FIT-algoritmen beräknar per varv, skillnader mellan Garmin Connect GAP och
 vanligt medeltempo, pauser, autolaps i andra pass och representativitet
 utöver de två testade aktiviteterna.
+
+
+### Numerisk kontroll utan råvärden i svar (forskningskod)
+
+En separat, **default-off** endpoint för kontrollerad numerisk verifiering
+är utvecklad i samma forskningsbranch: `POST /research/fit-metrics-verify`.
+Den är **inte driftsatt** och finns inte i ordinarie Worker. Förutsätter:
+
+- Alternativ forsknings-entrypoint med officiell Garmin FIT SDK, samt
+  separat variabel `FIT_METRIC_VALIDATION_ENABLED="true"`.
+- Befintlig konstanttidsjämförelse av Bearer, rätt Origin, D1-SELECT för
+  känt activityId, exakt ett numeriskt ID, JSON-POST med liten body.
+- Referenser för arbetspass skickas i POST-body, **inte URL**:
+  `{"intervals":[{"paceSecondsPerKm":300,"averageHeartRate":150,"timerSeconds":240}]}`
+  (syntetiskt exempel). Enbart 1–20 intervaller godtas.
+- Worker laddar original-FIT i minnet och matchar i ordning de arbetsvarv
+  som har **verifierad FIT WorkoutStep-koppling**. Vid fel antal eller
+  otillräcklig koppling: `status: "not_verifiable"`.
+- Returvärde är **bara avrundade avvikelser per intervall** i
+  sekunder/km, bpm och tid samt om respektive värde ligger inom tolerans.
+  Ingen absolut Garmin- eller FIT-mätning, GPS, timestamp, FIT, aktivitetens
+  namn, ID eller referensvärde returneras eller loggas av vår kod.
+- Förhandsbestämda jämförelsetoleranser: ±3 s/km, ±1 bpm, ±1,5 s.
+  Detta är tekniska verifieringsgränser, inte löpcoachningsmål.
+  Garmin Connect **medeltempo** används som facit, **inte GAP**.
+- Ingen D1-mutation, ingen AI, ingen PWA- eller main-ändring.
+  Testet måste stängas genom att endast ordinarie Worker-version
+  återställs till 100 %, och avslutande drift-/D1-kontroller.
+
+**Status:** implementerad endast i forskningsgren, syntetiska tester i CI.
+Inget live-test mot numeriska Garmin-värden genomfört ännu. Efter grön CI
+krävs verifierad backup och ny inaktiv version med isolerad
+flagga innan användaren kan genomföra ett tillfälligt 100/0-test.
+Referensvärden, ID och token får inte checkas in eller klistras i PR.
