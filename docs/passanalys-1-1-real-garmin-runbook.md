@@ -189,8 +189,30 @@ ett arbetsintervall. `arbete` kräver identifierat WorkoutStep med explicit
 okända. Syntetiska regressionstester täcker 15 auto-laps markerade
 `interval` utan träningssteg samt officiell FIT SDK med samma fält.
 
-**Korrigeringen är ännu inte verifierad mot verklig FIT efter kodändringen.**
-Ingen ny produktionsdriftsättning, ingen permanent aktivering. Nästa test
-kräver grön CI, en ny isolerad versionsuppladdning, verifiering av att
-ostrukturerat långpass inte klassas som intervallarbete och samma säkra
-återställningskontroller.
+### Omtest med korrigerad forskningsversion 20 december 2026
+
+**Korrigeringen verifierad mot samma två verkliga Garmin-pass.**
+Den nya forskningsversionen `9522383c-909d-46b7-9705-e5a649d1bd91`
+laddades upp utan aktivering och testades med versionsstyrd 100/0-driftsättning;
+ordinarie Worker hade 100 % av den vanliga trafiken.
+
+- Säkerhetskontroll för syntaktiskt giltigt men okänt ID: HTTP 404.
+- Intervallpasset: HTTP 200, FIT-hämtning HTTP 200, 12 Lap,
+  3 362 Record, 5 WorkoutStep, **12/12 stegkopplingar**; 3 uppvärmning,
+  4 arbete, 4 vila, 1 nedjogg, 0 okända. Oförändrad klassificering.
+- Långpasset: HTTP 200, FIT-hämtning HTTP 200, 15 Lap,
+  5 861 Record, 0 WorkoutStep, **0 stegkopplingar**; 0 uppvärmning,
+  **0 arbete**, 0 vila, 0 nedjogg, **15 okända**.
+  Den tidigare falska klassificeringen av 15 intervallarbetsvarv är åtgärdad.
+- Kanaltäckningen är oförändrad: alla Record i båda passen har puls, fart,
+  kadens och distans, medan effekt saknas i 2 respektive 1 mätpunkter.
+- Efter omtestet visade Wrangler en lyckad återställning och status med
+  **enbart ordinarie version `a50a2fa1-9f1f-4f34-97ac-54aa4ee199b6`
+  på 100 % trafik**. D1-antal efter omtestet är ännu inte återkontrollerat;
+  senast före omtestet: 97 aktiviteter, 81 med RPE.
+
+**Kvarstår före integration:** jämför varv och träningsfaser mot Garmin Connect,
+utvärdera auto-laps/avbrott/upprepade träningssteg, verifiera representativa
+segmentvärden (tempo/puls) med korrekt timerbas och bekräfta oförändrad D1,
+Cron, Secrets-närvaro och avstängda analys-/probe-flaggor i ordinarie Worker.
+Ingen merge, permanent forskningsrutt eller AI-aktivering är godkänd.
