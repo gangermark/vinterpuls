@@ -1,0 +1,10 @@
+{
+  "name": "vinterpuls-fit-research-only",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Isolated temporary research entrypoint; not part of Vinterpuls production bundle",
+  "dependencies": {
+    "@garmin/fitsdk": "21.223.0"
+  }
+}
