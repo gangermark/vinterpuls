@@ -24,3 +24,9 @@ Svaret lagras inte av Vinterpuls. `store:false` sätts i API-anropet. Kontroller
 - Den separata Worker-miljön måste ha en egen `PASS_AI_QUOTA`-bindning. En enda Durable Object-räknare per bindning reserverar atomiskt ett av totalt fem försök före leverantörsanropet och sparar bara antalet. Även timeout och leverantörsfel förbrukar försöket. Gränsen nollställs inte automatiskt. Efter fem avvisas en giltig begäran med HTTP 429. Utan bindning är funktionen avstängd och vid räknarfel skickas inget anrop.
 - Använd en separat OpenAI-nyckel med en tillåten modell, låg anropsgräns och verifierad hård utgiftsgräns där den stöds. Budgetlarm används för uppföljning. En hård utgiftsgräns kan verkställas med fördröjning, så den kompletterar räknaren. [OpenAI-projekt och utgiftsgränser](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
 - PR #21 har redan en gräns på 4 KiB för indata, högst två jämförelsepass och högst 600 utdata-token per anrop. Femförsöksgränsen är en anropsgräns. Något kostnadstak i kronor har inte konfigurerats eller verifierats.
+
+## Separat Cloudflare-labb med AI avstängd
+
+`worker/wrangler.pass-ai-cloud-lab.jsonc` gäller bara `vinterpuls-pass-ai-research`. Den har syntetisk historik, egen Durable Object-bindning och varken D1 eller Cron. Använd inte produktionskonfigurationen. Efter godkänd labbdriftsättning ska `/status` visa `aiEnabled:false` och `quotaConfigured:true`, och ett POST till `/ai/pass-analysis` ska ge HTTP 404. `/sync` ska också ge 404.
+
+Inför test anger användaren en separat `APP_ACCESS_TOKEN` som Secret på labb-Workern. För ett senare betalt test behövs dessutom en separat, begränsad `OPENAI_API_KEY` som Secret och vald `OPENAI_MODEL` som variabel. Välj origin för testklienten, som standard `http://127.0.0.1:4173`. Ingen Garmin API-nyckel behövs. Behåll båda AI-flaggorna på false tills ett verkligt anrop och dess kostnad är uttryckligen godkända.

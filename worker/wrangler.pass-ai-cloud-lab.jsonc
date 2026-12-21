@@ -1,0 +1,19 @@
+{
+  "name": "vinterpuls-pass-ai-research",
+  "main": "research/pass-ai-cloud-lab.mjs",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "triggers": { "crons": [] },
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGIN": "http://127.0.0.1:4173",
+    "AI_ANALYSIS_ENABLED": "false",
+    "AI_PASS_ANALYSIS_ENABLED": "false"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PASS_AI_QUOTA", "class_name": "PassAiQuota" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PassAiQuota"] }]
+}
