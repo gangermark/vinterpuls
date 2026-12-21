@@ -1,6 +1,8 @@
+import {reservePassAiAttempt} from './pass-ai-quota.mjs';
+export {PassAiQuota} from './pass-ai-quota.mjs';
 import {normalizeActivities} from './activities.mjs';
 import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport,attachStoredRpe} from './cloud.mjs';
-import {makeAiAnalysis} from './ai.mjs';
+import {makeAiAnalysis,makePassAiAnalysis,passAiEnabled,readPassAiInput} from './ai.mjs';
 import {collectRpe,parseGarminRpe} from './rpe.mjs';
 const HOST='https://personal.connectapi.garmin.com';
 const DAY=86400000;
@@ -89,10 +91,11 @@ export function createWorker(upstream=fetch){
    const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff',...(origin===allowed?{'Access-Control-Allow-Origin':allowed}:{})};
    const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
    if(origin&&origin!==allowed)return reply({error:'Origin not allowed'},403);
-   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600'}});
+   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600'}});
    const url=new URL(request.url);
    if(url.pathname==='/status'&&request.method==='GET')return reply({service:'vinterpuls-garmin',configured:!!env.GARMIN_API_KEY&&!!env.APP_ACCESS_TOKEN,historyEnabled:!!env.DB});
-   const endpoint=(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
+   const passAiRoute=url.pathname==='/ai/pass-analysis'&&request.method==='POST'&&passAiEnabled(env);
+   const endpoint=passAiRoute||(url.pathname==='/activities'&&request.method==='GET')||(url.pathname==='/history'&&request.method==='GET')||(url.pathname==='/analytics'&&request.method==='GET')||(url.pathname==='/sync'&&request.method==='POST')||(url.pathname==='/rpe/probe'&&request.method==='GET')||(url.pathname==='/rpe/activity'&&request.method==='GET')||(url.pathname==='/rpe/backfill'&&request.method==='POST');
    if(!endpoint)return reply({error:'Not found'},404);
    if(!env.GARMIN_API_KEY||!env.APP_ACCESS_TOKEN||env.APP_ACCESS_TOKEN.length<16)return reply({error:'Anslutningen är inte färdigkonfigurerad.'},503);
    const supplied=request.headers.get('Authorization')||'';
@@ -101,6 +104,16 @@ export function createWorker(upstream=fetch){
    let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
    if(diff)return reply({error:'Anslutningskoden är felaktig.'},401);
    try{
+    if(passAiRoute){
+     const metrics=await readPassAiInput(request);
+     if(!metrics)return reply({error:'Ogiltigt underlag eller samtycke saknas.'},400);
+     let reserved;
+     try{reserved=await reservePassAiAttempt(env.PASS_AI_QUOTA);}
+     catch{return reply({error:'Försöksgränsen kunde inte kontrolleras.'},503);}
+     if(!reserved)return reply({error:'Gränsen på fem AI-försök är nådd.'},429);
+     try{return reply({analysis:await makePassAiAnalysis(env,metrics,upstream)});}
+     catch{return reply({error:'AI-analysen kunde inte hämtas.'},502);}
+    }
     if(url.pathname==='/activities'){
      const now=new Date();
      const endDate=now.toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
@@ -111,7 +124,7 @@ export function createWorker(upstream=fetch){
     if(!env.DB)return reply({error:'Molndatabasen är ännu inte konfigurerad.'},503);
     if(url.pathname==='/history'){
      const limit=Math.min(200,Math.max(1,Number(url.searchParams.get('limit'))||50));
-     return reply({activities:await listStoredActivities(env.DB,limit)});
+     return reply({activities:await listStoredActivities(env.DB,limit),...(passAiEnabled(env)?{passAiEnabled:true}:{})});
     }
     if(url.pathname==='/analytics'){
      const earliest=new Date(Date.now()-58*DAY).toISOString().slice(0,10);

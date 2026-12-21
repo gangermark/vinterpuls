@@ -1,3 +1,4 @@
+import {PassAiPanel} from './PassAiPanel';
 import {useMemo,useState} from 'react';
 import {readConnection} from './garminConnection';
 import {archiveRuns,comparable,compareRuns,matchRuns,passCategories,secondsPerKm,type AnalysedRun,type ArchiveRun,type PassCategory} from './passAnalysis';
@@ -55,6 +56,7 @@ export function PassAnalysisPanel({sessions,entries}:Props){
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [limited,setLimited]=useState(false);
+ const [aiAvailable,setAiAvailable]=useState(false);
  const analysed=useMemo(()=>runs?matchRuns(runs,sessions,entries):[],[runs,sessions,entries]);
  const selected=analysed.filter(item=>item.profile.category===category);
  const comparisons=selected.flatMap((current,index)=>{
@@ -68,6 +70,7 @@ export function PassAnalysisPanel({sessions,entries}:Props){
   const connection=readConnection();
   if(!connection){setMessage('Koppla Garmin under Idag för att läsa molnhistoriken.');return;}
   setBusy(true);
+  setAiAvailable(false);
   setMessage('');
   try{
    const response=await fetch(connection.url+'/history?limit=200',{
@@ -79,6 +82,7 @@ export function PassAnalysisPanel({sessions,entries}:Props){
    const data=await response.json();
    const history=archiveRuns(data?.activities);
    setRuns(history);
+   setAiAvailable(data.passAiEnabled===true);
    setLimited(data.activities.length>=200);
   }catch{setMessage('Garmin-historiken kunde inte hämtas. Försök igen.');}
   finally{setBusy(false);}
@@ -91,6 +95,7 @@ export function PassAnalysisPanel({sessions,entries}:Props){
   </button>
   <p role="status">{message}</p>
   {runs&&<>
+   {aiAvailable&&analysed.length>0&&<PassAiPanel runs={analysed}/>}
    <label className="pass-analysis-category">Passkategori
     <select value={category} onChange={event=>setCategory(event.target.value as PassCategory)}>
      {Object.entries(passCategories).map(([id,name])=><option key={id} value={id}>{name}</option>)}

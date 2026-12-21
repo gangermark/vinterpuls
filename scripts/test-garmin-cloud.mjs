@@ -1,9 +1,10 @@
+import {mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {validDate,checkRange,defaultSyncRange,compareRunningPeriods,upsertActivities} from '../worker/cloud.mjs';
 import {makeAiAnalysis} from '../worker/ai.mjs';
 import {parseD1List,generateConfig} from '../worker/prepare-cloud.mjs';
 import {splitDateRange} from '../worker/backfill.mjs';
-import {createWorker} from '../worker/index.mjs';
+import {createWorker,PassAiQuota} from '../worker/index.mjs';
 import {parseGarminRpe,collectRpe} from '../worker/rpe.mjs';
 
 assert.equal(parseGarminRpe({summaryDTO:{directWorkoutRpe:80}}),8);
@@ -112,6 +113,7 @@ const examples=[
  {activityId:102,activityName:'Spinning',startTimeLocal:'2026-12-13 08:00:00',activityType:{typeKey:'indoor_cycling'},duration:1800,distance:20000},
  {activityId:103,activityName:'Styrka',startTimeLocal:'2026-12-12 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
 ];
+mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});
 const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
 let garminCalls=0,detailCalls=0,aiCalls=0;
 const upstream=async (url,options)=>{
@@ -217,3 +219,64 @@ assert.equal(aiDb.reports.length,1,'Synkad dubblett får inte generera ny AI-rap
 const noDB=await worker.fetch(request(),{...env,DB:undefined});
 assert.equal(noDB.status,503,'Legacy Worker ska vara intakt även utan D1');
 console.log('PASS: Garmin cloud – API-autentisering, cron, D1 upsert/dubbletter, begränsad historik, AI-opt-in, säkerhetskontroller och summeringar.');
+
+mock.timers.reset();
+const quotaValues=new Map();
+let queue=Promise.resolve();
+const quotaState={storage:{
+ transaction(fn){
+  const next=queue.then(()=>fn({get:async k=>quotaValues.get(k),put:async(k,v)=>quotaValues.set(k,v)}));
+  queue=next.catch(()=>{});
+  return next;
+ },
+}};
+let quota=new PassAiQuota(quotaState);
+const PASS_AI_QUOTA={idFromName:name=>{assert.equal(name,'pass-analysis-total');return name;},get:()=>({
+ fetch:(url,options)=>quota.fetch(new Request(url,options)),
+})};
+let passRequests=0;
+const passWorker=createWorker(async (url,options)=>{
+ assert.equal(url,'https://api.openai.com/v1/responses');
+ const payload=JSON.parse(options.body);
+ assert.equal(payload.store,false);
+ const metrics=JSON.parse(payload.input[1].content);
+ assert.equal(metrics.goal.underMinutes,120);
+ assert.equal(metrics.selected.paceSecondsPerKm,360);
+ assert([1,4].includes(metrics.selected.perceivedExertion));
+ assert.equal(metrics.comparable.length,1);
+ for(const privateValue of ['private-run-id','private-note','private-date','private-gps'])assert(!options.body.includes(privateValue));
+ passRequests++;
+ if(metrics.selected.perceivedExertion===1)throw new DOMException('Synthetic timeout','TimeoutError');
+ return Response.json({output:[{content:[{type:'output_text',text:'En försiktig bedömning.'}]}]});
+});
+const selected={distanceKm:10,durationMinutes:60,averageHeartRate:150,perceivedExertion:4,category:'long',confidence:'explicit',id:'private-run-id',note:'private-note',date:'private-date',gps:'private-gps'};
+const body={consent:true,selected,comparable:[{...selected,durationMinutes:61,confidence:'suggested'}]};
+const passRequest=(data=body,token=env.APP_ACCESS_TOKEN)=>new Request('https://vinterpuls.example/ai/pass-analysis',{
+ method:'POST',headers:{Origin:env.ALLOWED_ORIGIN,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)
+});
+const enabled={...env,AI_PASS_ANALYSIS_ENABLED:'true',AI_ANALYSIS_ENABLED:'false',OPENAI_API_KEY:'synthetic-openai-key',OPENAI_MODEL:'test-model',PASS_AI_QUOTA};
+assert.equal((await passWorker.fetch(passRequest(),{...enabled,AI_PASS_ANALYSIS_ENABLED:undefined})).status,404);
+assert.equal((await passWorker.fetch(passRequest(body,'wrong'),enabled)).status,401);
+assert.equal((await passWorker.fetch(passRequest({...body,consent:false}),enabled)).status,400);
+assert.equal((await passWorker.fetch(passRequest({...body,selected:{...selected,distanceKm:0}}),enabled)).status,400);
+assert.equal((await passWorker.fetch(passRequest({...body,note:'x'.repeat(5000)}),enabled)).status,400);
+assert.equal(passRequests,0);
+const onDemand=await passWorker.fetch(passRequest(),{...enabled,DB:undefined});
+assert.equal(onDemand.status,200);
+assert.equal((await onDemand.json()).analysis,'En försiktig bedömning.');
+assert.equal(passRequests,1);
+console.log('PASS: AI för valt pass är av som standard och kräver autentisering, samtycke och begränsat underlag.');
+assert.equal((await passWorker.fetch(passRequest(),{...enabled,PASS_AI_QUOTA:undefined})).status,404);
+const brokenQuota={idFromName:()=>0,get:()=>({fetch:async()=>new Response(null,{status:500})})};
+assert.equal((await passWorker.fetch(passRequest(),{...enabled,PASS_AI_QUOTA:brokenQuota})).status,503);
+assert.equal(passRequests,1);
+const timeout=await passWorker.fetch(passRequest({...body,selected:{...selected,perceivedExertion:1}}),enabled);
+assert.equal(timeout.status,502);
+assert.equal(quotaValues.get('used'),2,'Timeout consumes its reservation');
+quota=new PassAiQuota(quotaState);
+const burst=await Promise.all(Array.from({length:10},()=>passWorker.fetch(passRequest(),enabled)));
+assert.equal(burst.filter(r=>r.status===200).length,3);
+assert.equal(burst.filter(r=>r.status===429).length,7);
+assert.equal(passRequests,5);
+assert.equal(quotaValues.get('used'),5);
+console.log('PASS: fem försök totalt efter timeout, återskapad objektinstans och samtidiga anrop.');
