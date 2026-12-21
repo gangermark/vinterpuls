@@ -9,7 +9,9 @@
  * status: read-only production and research deployment status
  */
 import {execFileSync} from 'node:child_process';
-import {resolve,dirname} from 'node:path';
+import {resolve,dirname,join} from 'node:path';
+import {homedir} from 'node:os';
+import {mkdirSync,chmodSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {LAB_NAME,PROD_NAME,DATABASE_NAME,LAB_CONFIG,makeLabConfig,writeLabConfig,readBaseConfig} from './fit-lab-config.mjs';
 import {parseD1List} from '../worker/prepare-cloud.mjs';
@@ -43,8 +45,30 @@ function locateD1(){
   if(found.length!==1)throw Error('Exakt en D1-databas krävs.');
   return found[0].uuid??found[0].id;
 }
+function verifyLocalBackup(){
+  // Export is read-only on remote D1; keep the file on this Mac, never GitHub.
+  const folder=join(homedir(),'vinterpuls-backups');
+  mkdirSync(folder,{recursive:true,mode:0o700});
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/T/,'-').slice(0,15);
+  const file=join(folder,'vinterpuls-training-'+stamp+'-'+process.pid+'.sql');
+  safePrint('Tar lokal D1-säkerhetskopia utan att ändra databasen...');
+  wrangler(['d1','export',DATABASE_NAME,'--remote','--output',file]);
+  if(!existsSync(file))throw Error('D1-exporten saknas.');
+  chmodSync(file,0o600);
+  const pythonCode=[
+    'import sqlite3,sys,pathlib',
+    'db=sqlite3.connect(\":memory:\")',
+    'db.executescript(pathlib.Path(sys.argv[1]).read_text())',
+    'assert db.execute(\"PRAGMA integrity_check\").fetchone()[0]==\"ok\"',
+    'activities,rpe=db.execute(\"SELECT COUNT(*),COUNT(rpe) FROM activities\").fetchone()',
+    'assert activities>=97 and rpe>=81, \"Unexpected history regression\"',
+    'print(\"D1 backup verifierad: \"+str(activities)+\" aktiviteter, \"+str(rpe)+\" RPE.\")'
+  ].join(';');
+  safePrint(command('python3',['-c',pythonCode,file],{timeout:60000}));
+}
 function prepare(){
   const before=inspectProduction();
+  verifyLocalBackup();
   const config=makeLabConfig(readBaseConfig(),locateD1());
   const file=writeLabConfig(config);
   if(config.name===PROD_NAME||config.triggers.crons.length!==0)
