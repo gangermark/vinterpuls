@@ -37,10 +37,10 @@ Codex ska utan upprepade manuella terminalsteg:
 1. Verifiera aktuell branch och synka från GitHub på ett sätt som inte
    skriver över osparade lokala ändringar.
 2. Säkerställa att Cloudflare-Wrangler redan är inloggad (befintlig OAuth).
-3. Kontrollera produktion, att separat Worker-namn används, D1-UUID
-   och att befintlig lokalt verifierad backup finns utanför repo.
-4. Köra `node scripts/fit-research-lab.mjs check` (D1 lookup, SDK,
-   automatiska säkerhetstester och Wrangler dry-run).
+3. Kontrollera produktion, att separat Worker-namn används och D1-UUID.
+4. Köra `node scripts/fit-research-lab.mjs check`: **ta en ny privat D1-export
+   automatiskt utanför GitHub, verifiera SQLite-integritet och historiktäckning**,
+   installera isolerad SDK, köra automatiska säkerhetstester och Wrangler dry-run.
 5. Visa resultat och be om ett **uttryckligt** ja innan den separata
    Worker-tjänsten skapas första gången.
 6. Om godkänt: `node scripts/fit-research-lab.mjs deploy --approve-research-deploy`.
