@@ -107,10 +107,14 @@ class MemoryD1{
  async batch(statements){return Promise.all(statements.map(x=>x.run()))}
 }
 const DB=new MemoryD1();
+// Keep synthetic fixtures inside the rolling seven-day Cron window.
+// Fixed dates stopped testing the intended behavior after 20 Dec 2026.
+const recentDate=daysAgo=>new Date(Date.now()-daysAgo*86400000)
+ .toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
 const examples=[
- {activityId:101,activityName:'Distans',startTimeLocal:'2026-12-14 08:00:00',activityType:{typeKey:'running'},duration:3600,distance:10000,averageHR:150,startLatitude:57.5},
- {activityId:102,activityName:'Spinning',startTimeLocal:'2026-12-13 08:00:00',activityType:{typeKey:'indoor_cycling'},duration:1800,distance:20000},
- {activityId:103,activityName:'Styrka',startTimeLocal:'2026-12-12 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
+ {activityId:101,activityName:'Distans',startTimeLocal:recentDate(1)+' 08:00:00',activityType:{typeKey:'running'},duration:3600,distance:10000,averageHR:150,startLatitude:57.5},
+ {activityId:102,activityName:'Spinning',startTimeLocal:recentDate(2)+' 08:00:00',activityType:{typeKey:'indoor_cycling'},duration:1800,distance:20000},
+ {activityId:103,activityName:'Styrka',startTimeLocal:recentDate(3)+' 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
 ];
 const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
 let garminCalls=0,detailCalls=0,aiCalls=0;
