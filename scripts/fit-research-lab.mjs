@@ -16,6 +16,8 @@ import {fileURLToPath} from 'node:url';
 import {LAB_NAME,PROD_NAME,DATABASE_NAME,LAB_CONFIG,makeLabConfig,writeLabConfig,readBaseConfig} from './fit-lab-config.mjs';
 import {parseD1List} from '../worker/prepare-cloud.mjs';
 
+// Sensitive D1 backups must be private from the instant Wrangler creates them.
+process.umask(0o077);
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 function command(bin,args,options={}){
   return execFileSync(bin,args,{
