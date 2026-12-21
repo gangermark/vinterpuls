@@ -1,3 +1,4 @@
+import {mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {validDate,checkRange,defaultSyncRange,compareRunningPeriods,upsertActivities} from '../worker/cloud.mjs';
 import {makeAiAnalysis} from '../worker/ai.mjs';
@@ -112,6 +113,7 @@ const examples=[
  {activityId:102,activityName:'Spinning',startTimeLocal:'2026-12-13 08:00:00',activityType:{typeKey:'indoor_cycling'},duration:1800,distance:20000},
  {activityId:103,activityName:'Styrka',startTimeLocal:'2026-12-12 08:00:00',activityType:{typeKey:'strength_training'},duration:1800}
 ];
+mock.timers.enable({apis:['Date'],now:new Date('2026-12-15T12:00:00Z')});
 const jwt='e30.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.test';
 let garminCalls=0,detailCalls=0,aiCalls=0;
 const upstream=async (url,options)=>{
@@ -217,3 +219,36 @@ assert.equal(aiDb.reports.length,1,'Synkad dubblett får inte generera ny AI-rap
 const noDB=await worker.fetch(request(),{...env,DB:undefined});
 assert.equal(noDB.status,503,'Legacy Worker ska vara intakt även utan D1');
 console.log('PASS: Garmin cloud – API-autentisering, cron, D1 upsert/dubbletter, begränsad historik, AI-opt-in, säkerhetskontroller och summeringar.');
+
+mock.timers.reset();
+let passRequests=0;
+const passWorker=createWorker(async (url,options)=>{
+ assert.equal(url,'https://api.openai.com/v1/responses');
+ const payload=JSON.parse(options.body);
+ assert.equal(payload.store,false);
+ const metrics=JSON.parse(payload.input[1].content);
+ assert.equal(metrics.goal.underMinutes,120);
+ assert.equal(metrics.selected.paceSecondsPerKm,360);
+ assert.equal(metrics.selected.perceivedExertion,4);
+ assert.equal(metrics.comparable.length,1);
+ for(const privateValue of ['private-run-id','private-note','private-date','private-gps'])assert(!options.body.includes(privateValue));
+ passRequests++;
+ return Response.json({output:[{content:[{type:'output_text',text:'En försiktig bedömning.'}]}]});
+});
+const selected={distanceKm:10,durationMinutes:60,averageHeartRate:150,perceivedExertion:4,category:'long',confidence:'explicit',id:'private-run-id',note:'private-note',date:'private-date',gps:'private-gps'};
+const body={consent:true,selected,comparable:[{...selected,durationMinutes:61,confidence:'suggested'}]};
+const passRequest=(data=body,token=env.APP_ACCESS_TOKEN)=>new Request('https://vinterpuls.example/ai/pass-analysis',{
+ method:'POST',headers:{Origin:env.ALLOWED_ORIGIN,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)
+});
+const enabled={...env,AI_PASS_ANALYSIS_ENABLED:'true',AI_ANALYSIS_ENABLED:'false',OPENAI_API_KEY:'synthetic-openai-key',OPENAI_MODEL:'test-model'};
+assert.equal((await passWorker.fetch(passRequest(),{...enabled,AI_PASS_ANALYSIS_ENABLED:undefined})).status,404);
+assert.equal((await passWorker.fetch(passRequest(body,'wrong'),enabled)).status,401);
+assert.equal((await passWorker.fetch(passRequest({...body,consent:false}),enabled)).status,400);
+assert.equal((await passWorker.fetch(passRequest({...body,selected:{...selected,distanceKm:0}}),enabled)).status,400);
+assert.equal((await passWorker.fetch(passRequest({...body,note:'x'.repeat(5000)}),enabled)).status,400);
+assert.equal(passRequests,0);
+const onDemand=await passWorker.fetch(passRequest(),{...enabled,DB:undefined});
+assert.equal(onDemand.status,200);
+assert.equal((await onDemand.json()).analysis,'En försiktig bedömning.');
+assert.equal(passRequests,1);
+console.log('PASS: AI för valt pass är av som standard och kräver autentisering, samtycke och begränsat underlag.');
