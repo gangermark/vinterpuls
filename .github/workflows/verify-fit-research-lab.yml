@@ -1,0 +1,27 @@
+name: Verify isolated FIT research lab (no deploy)
+on:
+  push:
+    branches:
+      - chore/isolated-fit-research-lab
+  pull_request:
+    branches:
+      - research/passanalys-1-1-fit-sdk-segments
+permissions:
+  contents: read
+jobs:
+  verify-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install research-only FIT SDK
+        run: npm install --prefix worker/research --ignore-scripts --no-audit --no-fund --package-lock=false
+      - name: Verify isolation and no-write routes (synthetic only)
+        run: node scripts/test-isolated-fit-lab.mjs
+      - name: Verify existing research route tests
+        run: node scripts/test-passanalys-fit-route.mjs
+      - name: Check standalone Wrangler bundle (no deploy)
+        run: npx --yes wrangler@4 deploy --config worker/wrangler.research-lab-ci.jsonc --dry-run
