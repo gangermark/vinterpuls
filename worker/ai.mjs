@@ -22,7 +22,7 @@ async function requestAnalysis(env,content,upstream){
 }
 
 export function passAiEnabled(env){
- return env.AI_PASS_ANALYSIS_ENABLED==='true'&&!!env.OPENAI_API_KEY&&!!env.OPENAI_MODEL;
+ return env.AI_PASS_ANALYSIS_ENABLED==='true'&&!!env.OPENAI_API_KEY&&!!env.OPENAI_MODEL&&!!env.PASS_AI_QUOTA;
 }
 
 const categories=['intervals','threshold','halfMarathon','long','easy','recovery','race','unknown'];

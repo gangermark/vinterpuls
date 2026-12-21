@@ -28,6 +28,7 @@ export function PassAiPanel({runs}:{runs:AnalysedRun[]}){
     body:JSON.stringify({consent:true,selected:summary(selected),comparable:previous.map(summary)}),
     redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000),
    });
+   if(response.status===429){setMessage('Gränsen på fem AI-försök är nådd.');return;}
    if(!response.ok)throw Error();
    const data=await response.json();
    if(typeof data?.analysis!=='string'||!data.analysis.trim())throw Error();

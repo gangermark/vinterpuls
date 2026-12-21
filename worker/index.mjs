@@ -1,3 +1,5 @@
+import {reservePassAiAttempt} from './pass-ai-quota.mjs';
+export {PassAiQuota} from './pass-ai-quota.mjs';
 import {normalizeActivities} from './activities.mjs';
 import {defaultSyncRange,checkRange,loadGarminSummaries,upsertActivities,listStoredActivities,listAnalyticsActivities,compareRunningPeriods,readLatestReport,attachStoredRpe} from './cloud.mjs';
 import {makeAiAnalysis,makePassAiAnalysis,passAiEnabled,readPassAiInput} from './ai.mjs';
@@ -105,6 +107,10 @@ export function createWorker(upstream=fetch){
     if(passAiRoute){
      const metrics=await readPassAiInput(request);
      if(!metrics)return reply({error:'Ogiltigt underlag eller samtycke saknas.'},400);
+     let reserved;
+     try{reserved=await reservePassAiAttempt(env.PASS_AI_QUOTA);}
+     catch{return reply({error:'Försöksgränsen kunde inte kontrolleras.'},503);}
+     if(!reserved)return reply({error:'Gränsen på fem AI-försök är nådd.'},429);
      try{return reply({analysis:await makePassAiAnalysis(env,metrics,upstream)});}
      catch{return reply({error:'AI-analysen kunde inte hämtas.'},502);}
     }
