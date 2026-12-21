@@ -1,0 +1,15 @@
+{
+  "name": "vinterpuls-fit-research-buildcheck",
+  "main": "research/isolated-entry.mjs",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://gangermark.github.io",
+    "AI_ANALYSIS_ENABLED": "false",
+    "FIT_SEGMENT_PROBE_ENABLED": "true",
+    "FIT_METRIC_VALIDATION_ENABLED": "true"
+  },
+  "triggers": {"crons": []},
+  "observability": {"enabled": false}
+}

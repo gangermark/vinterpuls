@@ -11,12 +11,14 @@ import json
 import re
 import sqlite3
 import sys
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ENDPOINT = "https://vinterpuls-garmin.gustav-angermark.workers.dev/research/fit-metrics-verify"
+LAB_ENDPOINT = "https://vinterpuls-fit-research.gustav-angermark.workers.dev/research/fit-metrics-verify"
 ALLOWED_ORIGIN = "https://gangermark.github.io"
 VERSION_HEADER = "Cloudflare-Workers-Version-Overrides"
 BACKUP_DIR = Path.home() / "vinterpuls-backups"
@@ -71,7 +73,7 @@ def load_reference(path):
     return rows
 
 
-def call(activity_id, reference, token, version):
+def call(activity_id, reference, token, version, lab=False):
     query = urllib.parse.urlencode({"activityId": activity_id})
     body = json.dumps({"intervals": reference}, separators=(",", ":")).encode("utf-8")
     headers = {
@@ -79,10 +81,12 @@ def call(activity_id, reference, token, version):
         "Authorization": "Bearer " + token,
         "Origin": ALLOWED_ORIGIN,
         "Content-Type": "application/json",
-        VERSION_HEADER: 'vinterpuls-garmin="' + version + '"',
     }
+    if version and not lab:
+        headers[VERSION_HEADER] = 'vinterpuls-garmin="' + version + '"'
+    endpoint = LAB_ENDPOINT if lab else ENDPOINT
     request = urllib.request.Request(
-        ENDPOINT + "?" + query, data=body, headers=headers, method="POST"
+        endpoint + "?" + query, data=body, headers=headers, method="POST"
     )
     try:
         with urllib.request.urlopen(request, timeout=45) as response:
@@ -111,6 +115,8 @@ def main():
     parser.add_argument("--title", required=True, help="Del av Garmin-aktivitetens titel")
     parser.add_argument("--reference", type=Path, required=True, help="Lokal JSON-fil")
     parser.add_argument("--version", help="Uppladdat 0%%-forskningsversions-ID")
+    parser.add_argument("--lab", action="store_true", help="Använd separat read-only Cloudflare-forsknings-Worker")
+    parser.add_argument("--keychain", action="store_true", help="Läs lokal anslutningskod från macOS Keychain")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="Endast lokal verifiering")
     mode.add_argument("--run", action="store_true", help="Jämför via autentiserad HTTPS")
@@ -125,14 +131,27 @@ def main():
     if args.check:
         print("Inga nätverksanrop utfördes.")
         return
-    if not args.version or not re.fullmatch(
+    if args.lab and args.version:
+        die("Ange inte ett versions-ID när separat testmiljö används.")
+    if not args.lab and (not args.version or not re.fullmatch(
         r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", args.version, re.I
-    ):
+    )):
         die("Ange exakt versions-ID från Wrangler-upload.")
-    token = getpass.getpass("Vinterpuls anslutningskod (dold): ")
+    if args.keychain:
+        if sys.platform != "darwin":
+            die("Keychain stöds bara på macOS.")
+        found = subprocess.run(
+            ["/usr/bin/security", "find-generic-password", "-s", "vinterpuls-research-client", "-w"],
+            capture_output=True, text=True, check=False
+        )
+        if found.returncode != 0:
+            die("Ingen anslutningskod hittades i macOS Keychain.")
+        token = found.stdout.strip()
+    else:
+        token = getpass.getpass("Vinterpuls anslutningskod (dold): ")
     if not token:
         die("Anslutningskod saknas.")
-    call(activity_id, reference, token, args.version)
+    call(activity_id, reference, token, args.version, lab=args.lab)
 
 
 if __name__ == "__main__":
